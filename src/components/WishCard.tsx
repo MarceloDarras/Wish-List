@@ -46,7 +46,7 @@ export function WishCard({
       onKeyDown={onSelect ? handleCardKeyDown : undefined}
       role={onSelect ? "button" : undefined}
       tabIndex={onSelect ? 0 : undefined}
-      className={`card-surface group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated ${
+      className={`card-surface group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-elevated ${
         onSelect ? "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" : ""
       } ${isReserved ? "ring-1 ring-sage/30" : ""}`}
     >
@@ -95,7 +95,7 @@ export function WishCard({
           >
             {item.title}
           </h3>
-          <span className="shrink-0 rounded-lg bg-sand px-2.5 py-1 text-sm font-bold text-ink">
+          <span className="shrink-0 rounded-lg bg-sand px-2.5 py-1 text-sm font-bold tabular-nums text-ink">
             {formatPrice(item.price, item.currency)}
           </span>
         </div>

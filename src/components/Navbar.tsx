@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Gift,
   Heart,
-  KeyRound,
   LogIn,
   LogOut,
   Menu,
@@ -61,7 +60,6 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Inicio" },
     { href: "/wishlist", label: "Mi Wishlist" },
-    { href: "/change-password", label: "Seguridad" },
   ];
 
   return (
@@ -74,7 +72,7 @@ export function Navbar() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
             <Gift className="h-5 w-5" />
           </span>
-          <span className="font-serif text-xl font-semibold tracking-tight">Wishly</span>
+          <span className="text-xl font-bold tracking-tight">Wishly</span>
         </Link>
 
         {/* Desktop navigation */}
@@ -104,67 +102,66 @@ export function Navbar() {
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
             title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
-            className="btn-ghost px-2.5"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-sand hover:text-ink"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           {isLoading ? (
             <div className="h-9 w-36 animate-pulse rounded-xl bg-sand" />
           ) : user ? (
-            <>
-              <div className="relative" ref={userMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setUserMenuOpen((prev) => !prev)}
-                  aria-label="Menú de usuario"
-                  aria-expanded={userMenuOpen}
-                  aria-haspopup="menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  {user.name.charAt(0).toUpperCase()}
-                </button>
+            <div className="relative" ref={userMenuRef}>
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                aria-label="Menú de usuario"
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent transition-opacity hover:opacity-85"
+              >
+                {user.name.charAt(0).toUpperCase()}
+              </button>
 
-                {userMenuOpen && (
-                  <div
-                    role="menu"
-                    className="card-surface absolute right-0 z-50 mt-2 w-56 p-2 shadow-elevated"
-                  >
-                    <div className="px-3 py-2">
-                      <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
-                      <p className="truncate text-xs text-ink-muted">{user.email}</p>
-                    </div>
-                    <div className="my-1 border-t border-sand-border" />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      <span>Salir</span>
-                    </button>
-                    <Link
-                      href="/change-password"
-                      title="Cambiar contraseña"
-                      className="btn-ghost px-2.5"
-                    >
-                      <KeyRound className="h-4 w-4" />
-                      <span>Cambiar Contraseña</span>
-                    </Link>
+              {userMenuOpen && (
+                <div
+                  role="menu"
+                  className="card-surface absolute right-0 z-50 mt-2 w-60 p-1.5 shadow-elevated"
+                >
+                  <div className="px-3 py-2">
+                    <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                    <p className="truncate text-xs text-ink-muted">{user.email}</p>
                   </div>
-                )}
-              </div>
-              
-            </>
+                  <div className="my-1 border-t border-sand-border" />
+                  <Link
+                    href="/wishlist"
+                    role="menuitem"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-sand"
+                  >
+                    <Heart className="h-4 w-4 text-ink-muted" />
+                    <span>Mi Wishlist</span>
+                  </Link>
+                  <div className="my-1 border-t border-sand-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-danger transition-colors hover:bg-red-500/10"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>Salir</span>
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <Link href="/login" className="btn-ghost">
                 <LogIn className="h-4 w-4" />
-                <span>Iniciar sesión</span>
+                <span>Log In</span>
               </Link>
               <Link href="/register" className="btn-primary">
                 <UserPlus className="h-4 w-4" />
-                <span>Crear cuenta</span>
+                <span>Registrarse</span>
               </Link>
             </>
           )}
@@ -234,7 +231,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="btn-secondary w-full text-red-600"
+                  className="btn-secondary w-full text-danger hover:bg-red-500/10"
                 >
                   <LogOut className="h-4 w-4" />
                   Cerrar sesión

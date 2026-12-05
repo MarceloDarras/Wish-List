@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --color-canvas: 255 255 255;
     --color-surface: 244 244 245;
     --color-chrome: 244 244 245;
@@ -17,9 +18,14 @@
     --color-sage-soft: 220 252 231;
     --color-sand: 228 228 231;
     --color-sand-border: 212 212 216;
+    --color-danger: 185 28 28;
+    --color-danger-soft: 254 242 242;
+    --color-danger-border: 254 202 202;
+    --shadow-color: 24 24 27;
   }
 
   .dark {
+    color-scheme: dark;
     --color-canvas: 11 19 36;
     --color-surface: 21 35 61;
     --color-chrome: 16 27 48;
@@ -33,22 +39,83 @@
     --color-sage-soft: 20 83 45;
     --color-sand: 29 46 77;
     --color-sand-border: 38 57 89;
+    --color-danger: 252 165 165;
+    --color-danger-soft: 69 26 38;
+    --color-danger-border: 127 29 29;
+    --shadow-color: 2 6 16;
   }
 
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: rgb(var(--color-sand-border)) rgb(var(--color-canvas));
   }
 
   body {
     background-color: rgb(var(--color-canvas));
     color: rgb(var(--color-ink));
+    caret-color: rgb(var(--color-accent));
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
   }
 
   ::selection {
     background-color: rgb(var(--color-accent-soft));
     color: rgb(var(--color-ink));
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--color-canvas));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-sand-border));
+    border: 2px solid rgb(var(--color-canvas));
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--color-ink-subtle));
+  }
+
+  input[type="checkbox"] {
+    accent-color: rgb(var(--color-accent));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -64,25 +131,55 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-out hover:bg-accent-hover active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-sand-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-sand-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-sand active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sand-border bg-surface text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-sand active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-sand-border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-sand/50 disabled:text-ink-muted;
+    @apply w-full rounded-xl border border-sand-border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle transition-colors hover:border-ink-subtle/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-sand/50 disabled:text-ink-muted;
+  }
+
+  .field-label {
+    @apply block text-sm font-medium text-ink;
   }
 
   .card-surface {
     background-color: rgb(var(--color-surface));
     border-color: rgb(var(--color-sand-border));
-    @apply rounded-2xl border shadow-card;
+    box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.06);
+    @apply rounded-2xl border;
+  }
+
+  .shadow-elevated {
+    box-shadow:
+      0 2px 4px rgb(var(--shadow-color) / 0.06),
+      0 12px 28px -6px rgb(var(--shadow-color) / 0.22);
+  }
+
+  .alert-error {
+    background-color: rgb(var(--color-danger-soft));
+    border-color: rgb(var(--color-danger-border));
+    color: rgb(var(--color-danger));
+    @apply flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm;
+  }
+
+  .text-danger {
+    color: rgb(var(--color-danger));
+  }
+
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px];
   }
 }
 

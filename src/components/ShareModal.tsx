@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -40,6 +40,17 @@ export function ShareModal({
     return shareUrl.replace(window.location.origin, "");
   }, [shareUrl, wishlist.shareSlug]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleCopy = async () => {
@@ -55,18 +66,22 @@ export function ShareModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-sm"
+      className="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
+      onClick={onClose}
     >
-      <div className="card-surface w-full max-w-lg p-6">
+      <div
+        className="card-surface w-full max-w-lg p-6 shadow-elevated"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-sand-border pb-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
               <Share2 className="h-4 w-4" />
             </span>
-            <h2 id="share-modal-title" className="font-serif text-xl font-semibold text-ink">
+            <h2 id="share-modal-title" className="text-xl font-bold tracking-tight text-ink">
               Compartir wishlist
             </h2>
           </div>

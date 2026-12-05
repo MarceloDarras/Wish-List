@@ -67,7 +67,7 @@ export default function RegisterPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
             <UserPlus className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-ink sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Crear cuenta
           </h1>
           <p className="mt-1.5 text-sm text-ink-muted">
@@ -76,7 +76,7 @@ export default function RegisterPage() {
         </div>
 
         {error && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+          <div className="alert-error mt-5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -84,7 +84,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div className="space-y-1.5">
-            <label htmlFor="reg-name" className="block text-sm font-medium text-ink">
+            <label htmlFor="reg-name" className="field-label">
               Nombre completo
             </label>
             <input
@@ -100,7 +100,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="reg-username" className="block text-sm font-medium text-ink">
+            <label htmlFor="reg-username" className="field-label">
               Nombre de usuario <span className="text-ink-subtle">(para tu enlace)</span>
             </label>
             <input
@@ -115,7 +115,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="reg-email" className="block text-sm font-medium text-ink">
+            <label htmlFor="reg-email" className="field-label">
               Correo electrónico
             </label>
             <input
@@ -150,8 +150,8 @@ export default function RegisterPage() {
                       strength.score === 3
                         ? "text-sage"
                         : strength.score === 2
-                          ? "text-amber-700"
-                          : "text-red-600"
+                          ? "text-amber-700 dark:text-amber-300"
+                          : "text-danger"
                     }
                   >
                     {strength.label}

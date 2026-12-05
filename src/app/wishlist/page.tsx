@@ -237,7 +237,7 @@ export default function WishlistPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
             <Lock className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">
             Inicia sesión para ver tu Wishlist
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -245,7 +245,7 @@ export default function WishlistPage() {
             un enlace único.
           </p>
           {apiError && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-left text-sm text-red-700">
+            <div className="alert-error mt-4 text-left">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{apiError}</span>
             </div>
@@ -275,7 +275,7 @@ export default function WishlistPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <div className="card-surface p-6 text-center">
-          <AlertCircle className="mx-auto h-8 w-8 text-red-500" />
+          <AlertCircle className="mx-auto h-8 w-8 text-danger" />
           <p className="mt-3 text-sm font-medium text-ink">
             {apiError || "No se pudo cargar tu wishlist."}
           </p>
@@ -311,19 +311,19 @@ export default function WishlistPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       {apiError && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="alert-error mb-5">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{apiError}</span>
         </div>
       )}
 
-      {/* Wishlist Header Card */}
-      <section className="card-surface p-6 sm:p-8">
+      {/* Wishlist Header (open on canvas, zero nested cards) */}
+      <section className="border-b border-sand-border pb-7">
         {editingHeader ? (
-          <form onSubmit={handleSaveHeader} className="space-y-4">
+          <form onSubmit={handleSaveHeader} className="card-surface space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="wl-title" className="block text-sm font-medium text-ink">
+                <label htmlFor="wl-title" className="field-label">
                   Título de la wishlist
                 </label>
                 <input
@@ -336,7 +336,7 @@ export default function WishlistPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="wl-occasion" className="block text-sm font-medium text-ink">
+                <label htmlFor="wl-occasion" className="field-label">
                   Ocasión o temática
                 </label>
                 <input
@@ -350,7 +350,7 @@ export default function WishlistPage() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="wl-desc" className="block text-sm font-medium text-ink">
+              <label htmlFor="wl-desc" className="field-label">
                 Mensaje para quienes la visiten
               </label>
               <textarea
@@ -375,116 +375,125 @@ export default function WishlistPage() {
             </div>
           </form>
         ) : (
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-            <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {wishlist.occasion}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                    wishlist.isPublic
-                      ? "bg-sage-soft text-sage"
-                      : "bg-sand text-ink-muted"
-                  }`}
-                >
-                  {wishlist.isPublic ? (
-                    <>
-                      <Globe className="h-3.5 w-3.5" />
-                      Pública por enlace
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="h-3.5 w-3.5" />
-                      Privada
-                    </>
-                  )}
-                </span>
+          <>
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+              <div className="max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {wishlist.occasion}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                      wishlist.isPublic
+                        ? "bg-sage-soft text-sage"
+                        : "bg-sand text-ink-muted"
+                    }`}
+                  >
+                    {wishlist.isPublic ? (
+                      <>
+                        <Globe className="h-3.5 w-3.5" />
+                        Pública por enlace
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="h-3.5 w-3.5" />
+                        Privada
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex items-center gap-2.5">
+                  <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
+                    {wishlist.title}
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setEditingHeader(true)}
+                    aria-label="Editar título y descripción"
+                    title="Editar título y descripción"
+                    className="rounded-xl p-2 text-ink-muted transition-colors hover:bg-sand hover:text-ink"
+                  >
+                    <Edit3 className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {wishlist.description && (
+                  <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+                    {wishlist.description}
+                  </p>
+                )}
               </div>
 
-              <div className="mt-3 flex items-center gap-2.5">
-                <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                  {wishlist.title}
-                </h1>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setEditingHeader(true)}
-                  aria-label="Editar título y descripción"
-                  className="rounded-xl p-2 text-ink-muted transition-colors hover:bg-sand hover:text-ink"
+                  onClick={handleQuickCopy}
+                  disabled={!wishlist.isPublic}
+                  aria-label={quickCopied ? "Link copiado" : "Copiar link"}
+                  title={quickCopied ? "Link copiado" : "Copiar link"}
+                  className="icon-btn"
                 >
-                  <Edit3 className="h-4 w-4" />
+                  {quickCopied ? (
+                    <Check className="h-4 w-4 text-sage" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShareModalOpen(true)}
+                  aria-label="Compartir wishlist"
+                  title="Compartir wishlist"
+                  className="icon-btn"
+                >
+                  <Share2 className="h-4 w-4 text-accent" />
                 </button>
               </div>
-
-              {wishlist.description && (
-                <p className="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
-                  {wishlist.description}
-                </p>
-              )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleQuickCopy}
-                disabled={!wishlist.isPublic}
-                aria-label={quickCopied ? "Link copiado" : "Copiar link"}
-                title={quickCopied ? "Link copiado" : "Copiar link"}
-                className="btn-secondary p-2.5"
-              >
-                {quickCopied ? (
-                  <Check className="h-4 w-4 text-sage" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShareModalOpen(true)}
-                aria-label="Compartir wishlist"
-                title="Compartir wishlist"
-                className="btn-secondary p-2.5"
-              >
-                <Share2 className="h-4 w-4 text-accent" />
-              </button>
-            </div>
-          </div>
+            {/* Flat inline metrics (no nested cards) */}
+            <dl className="mt-7 flex flex-wrap items-baseline gap-x-10 gap-y-4">
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Total deseos</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-ink">
+                  {wishlist.items.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Disponibles</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-ink">
+                  {availableCount}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-sage">Reservados</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-sage">
+                  {reservedCount}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">
+                  {currencyEntries.length === 1
+                    ? `Estimado (${currencyEntries[0][0]})`
+                    : "Estimado total"}
+                </dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-ink">
+                  {currencyEntries.length === 0
+                    ? "—"
+                    : currencyEntries
+                        .map(([cur, total]) => formatPrice(total, cur))
+                        .join(" · ")}
+                </dd>
+              </div>
+            </dl>
+          </>
         )}
-
-        {/* Stats strip */}
-        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-sand-border pt-6 sm:grid-cols-4">
-          <div className="rounded-xl bg-canvas px-4 py-3">
-            <p className="text-xs font-medium text-ink-muted">Total deseos</p>
-            <p className="mt-1 text-xl font-bold text-ink">{wishlist.items.length}</p>
-          </div>
-          <div className="rounded-xl bg-canvas px-4 py-3">
-            <p className="text-xs font-medium text-ink-muted">Disponibles</p>
-            <p className="mt-1 text-xl font-bold text-ink">{availableCount}</p>
-          </div>
-          <div className="rounded-xl bg-sage-soft/60 px-4 py-3">
-            <p className="text-xs font-medium text-sage">Reservados</p>
-            <p className="mt-1 text-xl font-bold text-sage">{reservedCount}</p>
-          </div>
-          <div className="rounded-xl bg-canvas px-4 py-3">
-            <p className="text-xs font-medium text-ink-muted">
-              {currencyEntries.length === 1
-                ? `Estimado (${currencyEntries[0][0]})`
-                : "Estimado total"}
-            </p>
-            <p className="mt-1 truncate text-xl font-bold text-ink">
-              {currencyEntries.length === 0
-                ? "—"
-                : currencyEntries
-                    .map(([cur, total]) => formatPrice(total, cur))
-                    .join(" · ")}
-            </p>
-          </div>
-        </div>
       </section>
 
-      {/* Filter & Search Toolbar */}
-      <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-sand-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Filter & Search Toolbar (direct on canvas, no outer card) */}
+      <section className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-subtle" />
           <input
@@ -492,7 +501,7 @@ export default function WishlistPage() {
             placeholder="Buscar deseos o notas..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-field pl-10"
+            className="input-field bg-surface pl-10"
           />
         </div>
 
@@ -501,7 +510,7 @@ export default function WishlistPage() {
             aria-label="Filtrar por categoría"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="input-field w-auto"
+            className="input-field w-auto bg-surface"
           >
             <option value="all">Todas las categorías</option>
             {CATEGORIES.map((cat) => (
@@ -515,7 +524,7 @@ export default function WishlistPage() {
             aria-label="Filtrar por estado"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="input-field w-auto"
+            className="input-field w-auto bg-surface"
           >
             <option value="all">Todos los estados</option>
             <option value="available">Disponibles</option>
@@ -526,7 +535,7 @@ export default function WishlistPage() {
             aria-label="Ordenar deseos"
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-            className="input-field w-auto"
+            className="input-field w-auto bg-surface"
           >
             <option value="added">Orden añadido</option>
             <option value="newest">Más recientes</option>
@@ -579,7 +588,7 @@ export default function WishlistPage() {
             }}
             aria-label="Agregar deseo"
             title="Agregar deseo"
-            className="flex min-h-[296px] items-center justify-center rounded-2xl border-2 border-dashed border-sand-border bg-transparent text-ink-muted transition-colors hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex min-h-[296px] items-center justify-center rounded-2xl border-2 border-dashed border-sand-border bg-transparent text-ink-muted transition-colors duration-150 hover:border-accent hover:bg-accent-soft/15 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Plus className="h-10 w-10 stroke-[1.75]" />
           </button>

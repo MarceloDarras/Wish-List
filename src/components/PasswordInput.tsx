@@ -22,15 +22,18 @@ export function PasswordInput({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="block text-sm font-medium text-ink">
+      <label htmlFor={inputId} className="field-label">
         {label}
       </label>
       <div className="relative">
         <input
           id={inputId}
           type={visible ? "text" : "password"}
+          aria-invalid={Boolean(error)}
           className={`input-field pr-10 ${
-            error ? "border-red-400 focus:border-red-500 focus:ring-red-200" : ""
+            error
+              ? "border-red-500/70 focus:border-red-500 focus:ring-red-500/20"
+              : ""
           } ${className}`}
           {...props}
         />
@@ -44,7 +47,7 @@ export function PasswordInput({
         </button>
       </div>
       {error ? (
-        <p className="text-xs font-medium text-red-600">{error}</p>
+        <p className="text-xs font-medium text-danger">{error}</p>
       ) : hint ? (
         <p className="text-xs text-ink-muted">{hint}</p>
       ) : null}

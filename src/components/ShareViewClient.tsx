@@ -130,13 +130,24 @@ export function ShareViewClient({ slug }: { slug: string }) {
     });
   }, [wishlist, categoryFilter, search]);
 
+  useEffect(() => {
+    if (!reserveTarget) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setReserveTarget(null);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [reserveTarget]);
+
   const brandHeader = (
     <div className="mb-6 flex items-center">
       <div className="flex items-center gap-2.5 text-ink">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
           <Gift className="h-5 w-5" />
         </span>
-        <span className="font-serif text-xl font-semibold tracking-tight">Wishly</span>
+        <span className="text-xl font-bold tracking-tight">Wishly</span>
       </div>
     </div>
   );
@@ -159,7 +170,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sand text-ink">
               <Lock className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">
               Esta wishlist es privada
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
@@ -185,7 +196,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
               <Gift className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">
               Wishlist no encontrada
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
@@ -227,11 +238,11 @@ export function ShareViewClient({ slug }: { slug: string }) {
                 Wishlist de {wishlist.ownerName}
               </span>
             </div>
-            <h1 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
               {wishlist.title}
             </h1>
             {wishlist.description && (
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+              <p className="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-ink-muted sm:text-base">
                 {wishlist.description}
               </p>
             )}
@@ -240,7 +251,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
           <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-sand-border bg-canvas px-4 py-3 text-sm">
             <div>
               <p className="text-xs text-ink-muted">Disponibles</p>
-              <p className="text-lg font-bold text-ink">
+              <p className="text-lg font-bold tabular-nums text-ink">
                 {wishlist.items.length - reservedCount} de {wishlist.items.length}
               </p>
             </div>
@@ -301,7 +312,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
       {/* Bottom CTA */}
       <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand-border bg-surface p-6 sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-serif text-xl font-semibold text-ink">
+          <h2 className="text-xl font-bold tracking-tight text-ink">
             ¿Quieres crear tu propia wishlist?
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
@@ -329,13 +340,17 @@ export function ShareViewClient({ slug }: { slug: string }) {
       {/* Reserve modal */}
       {reserveTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-sm"
+          className="modal-backdrop"
           role="dialog"
           aria-modal="true"
+          onClick={() => setReserveTarget(null)}
         >
-          <div className="card-surface w-full max-w-md p-6">
+          <div
+            className="card-surface w-full max-w-md p-6 shadow-elevated"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-sand-border pb-3">
-              <h2 className="font-serif text-xl font-semibold text-ink">
+              <h2 className="text-xl font-bold tracking-tight text-ink">
                 Reservar regalo
               </h2>
               <button

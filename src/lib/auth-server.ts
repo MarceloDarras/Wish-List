@@ -1,8 +1,9 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 
 export const SESSION_COOKIE_NAME = "wishly_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14; // 14 days
+const RESET_TOKEN_TTL_SECONDS = 60 * 30; // 30 minutes
 
 function getAuthSecret(): string {
   return process.env.AUTH_SECRET || "wishly-dev-fallback-secret-change-in-prod";
@@ -78,4 +79,67 @@ export function getSessionCookieOptions() {
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   };
+}
+
+function getPasswordFingerprint(passwordHash: string): string {
+  return createHash("sha256").update(passwordHash).digest("hex").slice(0, 12);
+}
+
+export function createPasswordResetToken(userId: number, currentPasswordHash: string): string {
+  const exp = Math.floor(Date.now() / 1000) + RESET_TOKEN_TTL_SECONDS;
+  const ph = getPasswordFingerprint(currentPasswordHash);
+  const payload = Buffer.from(
+    JSON.stringify({ uid: userId, exp, ph, purpose: "pwd_reset" }),
+    "utf8"
+  ).toString("base64url");
+  const sig = signToken(payload);
+  return `${payload}.${sig}`;
+}
+
+export function verifyPasswordResetToken(
+  token: string,
+  expectedPasswordHash?: string
+): { uid: number; ph: string } | null {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = signToken(payload);
+
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      uid?: number;
+      exp?: number;
+      ph?: string;
+      purpose?: string;
+    };
+    if (
+      parsed.purpose !== "pwd_reset" ||
+      !parsed.uid ||
+      !parsed.exp ||
+      !parsed.ph
+    ) {
+      return null;
+    }
+    if (parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+
+    if (expectedPasswordHash !== undefined) {
+      const actualPh = Buffer.from(getPasswordFingerprint(expectedPasswordHash));
+      const tokenPh = Buffer.from(parsed.ph);
+      if (actualPh.length !== tokenPh.length || !timingSafeEqual(actualPh, tokenPh)) {
+        return null;
+      }
+    }
+
+    return { uid: parsed.uid, ph: parsed.ph };
+  } catch {
+    return null;
+  }
 }

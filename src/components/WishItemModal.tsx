@@ -70,6 +70,17 @@ export function WishItemModal({
     }
   }, [isOpen, initialItem]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -181,14 +192,18 @@ export function WishItemModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-sm"
+      className="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="wish-modal-title"
+      onClick={onClose}
     >
-      <div className="card-surface max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
+      <div
+        className="card-surface max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 shadow-elevated"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-sand-border pb-4">
-          <h2 id="wish-modal-title" className="font-serif text-xl font-semibold text-ink">
+          <h2 id="wish-modal-title" className="text-xl font-bold tracking-tight text-ink">
             {initialItem ? "Editar deseo" : "Agregar nuevo deseo"}
           </h2>
           <button
@@ -202,7 +217,7 @@ export function WishItemModal({
         </div>
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+          <div className="alert-error mt-4">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>

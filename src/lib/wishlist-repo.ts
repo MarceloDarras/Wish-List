@@ -277,7 +277,18 @@ export function handleDbError(error: unknown) {
   }
 
   const pgErr = error as { code?: string; message?: string };
-  if (pgErr?.code === "ECONNREFUSED" || pgErr?.code === "ENOTFOUND") {
+  const nestedCodes =
+    error instanceof AggregateError
+      ? error.errors.map((e) => (e as { code?: string })?.code).filter(Boolean)
+      : [];
+  const code = pgErr?.code || nestedCodes[0];
+
+  if (
+    code === "ECONNREFUSED" ||
+    code === "ENOTFOUND" ||
+    code === "ETIMEDOUT" ||
+    code === "ECONNRESET"
+  ) {
     return NextResponse.json(
       {
         error:
@@ -286,7 +297,7 @@ export function handleDbError(error: unknown) {
       { status: 503 }
     );
   }
-  if (pgErr?.code === "28P01" || pgErr?.code === "3D000") {
+  if (code === "28P01" || code === "3D000") {
     return NextResponse.json(
       {
         error:

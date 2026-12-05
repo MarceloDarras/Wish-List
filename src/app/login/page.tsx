@@ -62,7 +62,7 @@ export default function LoginPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
             <LogIn className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-ink sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Iniciar sesión
           </h1>
           <p className="mt-1.5 text-sm text-ink-muted">
@@ -71,7 +71,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+          <div className="alert-error mt-5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -79,7 +79,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div className="space-y-1.5">
-            <label htmlFor="login-email" className="block text-sm font-medium text-ink">
+            <label htmlFor="login-email" className="field-label">
               Correo electrónico
             </label>
             <input

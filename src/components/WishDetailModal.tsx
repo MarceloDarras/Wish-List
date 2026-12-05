@@ -54,7 +54,7 @@ export function WishDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="wish-detail-title"
@@ -124,10 +124,10 @@ export function WishDetailModal({
               {item.title}
             </h2>
             <div className="shrink-0 rounded-xl border border-sand-border bg-canvas px-4 py-2 text-right">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+              <p className="text-xs font-medium text-ink-muted">
                 Precio estimado
               </p>
-              <p className="text-xl font-bold text-ink">
+              <p className="text-xl font-bold tabular-nums text-ink">
                 {formatPrice(item.price, item.currency)}
               </p>
             </div>
@@ -135,10 +135,10 @@ export function WishDetailModal({
 
           {/* Detailed notes */}
           <div className="rounded-xl border border-sand-border bg-canvas p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-semibold text-ink-muted">
               Detalles y notas
             </p>
-            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink">
+            <p className="mt-1.5 max-w-[65ch] whitespace-pre-line text-sm leading-relaxed text-ink">
               {item.notes?.trim()
                 ? item.notes
                 : "Sin notas adicionales (talle, color o especificaciones)."}
@@ -208,7 +208,7 @@ export function WishDetailModal({
                       onDelete(item.id);
                     }}
                     aria-label="Eliminar deseo"
-                    className="btn-secondary px-3 py-2 text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                    className="btn-secondary px-3 py-2 text-danger hover:bg-red-500/10"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

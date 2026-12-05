@@ -7,18 +7,65 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
+  CheckCircle2,
   Copy,
   Gift,
   Heart,
   Link2,
-  ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api-client";
 import { buildShareUrl } from "@/lib/share";
 import type { Wishlist } from "@/types/wishlist";
+
+const WORKFLOW_ITEMS = [
+  {
+    icon: Heart,
+    tone: "bg-accent-soft text-accent",
+    title: "Crea tu lista con detalle",
+    description:
+      "Guarda cada deseo con precio, moneda, enlace directo a la tienda, prioridad y notas de talle o color.",
+    meta: "Precio · URL · Notas",
+  },
+  {
+    icon: Link2,
+    tone: "bg-sand text-ink",
+    title: "Comparte un enlace único",
+    description:
+      "Copia tu link en un clic y envíalo por WhatsApp o correo. Quien lo abra entra directo a la lista, sin registro.",
+    meta: "/share/tu-lista",
+  },
+  {
+    icon: Users,
+    tone: "bg-sage-soft text-sage",
+    title: "Reservas sin regalos repetidos",
+    description:
+      "Tus invitados marcan el regalo que eligieron y el estado se guarda en tiempo real en PostgreSQL para todos.",
+    meta: "Estado compartido",
+  },
+];
+
+const HERO_PREVIEW_ITEMS = [
+  {
+    title: "Cafetera Espresso Manual",
+    price: "$289",
+    meta: "Prioridad alta",
+    reserved: false,
+  },
+  {
+    title: "Auriculares Inalámbricos",
+    price: "$249",
+    meta: "Reservado por Lucas",
+    reserved: true,
+  },
+  {
+    title: "Taller de Cerámica para Dos",
+    price: "$90",
+    meta: "Experiencias",
+    reserved: false,
+  },
+];
 
 export default function HomePage() {
   const { user, isLoading, loginDemo } = useAuth();
@@ -70,45 +117,36 @@ export default function HomePage() {
   const reservedCount = wishlist?.items.filter((i) => Boolean(i.reservedBy)).length ?? 0;
 
   return (
-    <div className="pb-16">
+    <div className="pb-20">
       {/* Hero section */}
-      <section className="relative overflow-hidden border-b border-sand-border/80 bg-canvas">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12">
+      <section className="border-b border-sand-border bg-canvas">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sand-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink-muted shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-accent" />
-              <span>Listas de deseos conectadas a PostgreSQL</span>
-            </div>
-
-            <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-5xl">
-              Reúne lo que sueñas y{" "}
-              <span className="text-accent">compártelo con un link</span>.
+            <h1 className="text-4xl font-extrabold leading-[1.03] tracking-[-0.035em] text-ink sm:text-6xl">
+              Reúne lo que sueñas.
+              <span className="mt-1 block text-accent">Compártelo con un link.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              Crea tu wishlist personalizada para cumpleaños, mudanzas o fiestas. Tus amigos
-              pueden ver tus ideas, abrir el enlace de cada tienda y reservar su regalo para no
-              repetir nunca más.
+            <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-ink-muted sm:text-lg">
+              Arma tu wishlist para cumpleaños, mudanzas o fiestas. Tus amigos ven tus
+              deseos, abren el enlace de cada tienda y reservan su regalo para no repetir.
             </p>
 
             {errorMsg && (
-              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="alert-error mt-6 max-w-xl">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {!isLoading && user && wishlist ? (
-              <div className="mt-8 rounded-2xl border border-sand-border bg-surface p-5 shadow-card">
-                <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="card-surface mt-9 p-6 shadow-elevated">
+                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                      Tu espacio activo
-                    </p>
-                    <h2 className="mt-1 font-serif text-xl font-semibold text-ink">
+                    <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
                       Hola, {user.name.split(" ")[0]} · {wishlist.title}
                     </h2>
-                    <p className="mt-1 text-sm text-ink-muted">
+                    <p className="mt-1.5 text-sm tabular-nums text-ink-muted">
                       {wishlist.items.length}{" "}
                       {wishlist.items.length === 1 ? "deseo guardado" : "deseos guardados"} ·{" "}
                       {reservedCount} {reservedCount === 1 ? "reservado" : "reservados"}
@@ -141,12 +179,12 @@ export default function HomePage() {
                 </div>
               </div>
             ) : (
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/register" className="btn-primary px-6 py-3 text-base">
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <Link href="/register" className="btn-primary px-6 py-3.5 text-base">
                   <span>Crear mi wishlist gratis</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link href="/login" className="btn-secondary px-6 py-3 text-base">
+                <Link href="/login" className="btn-secondary px-6 py-3.5 text-base">
                   <span>Iniciar sesión</span>
                 </Link>
                 <button
@@ -162,146 +200,117 @@ export default function HomePage() {
             )}
           </div>
 
-          {/* Visual preview card */}
+          {/* Elevated product specimen */}
           <div className="lg:col-span-5">
-            <div className="card-surface relative overflow-hidden p-6">
-              <div className="flex items-center justify-between border-b border-sand-border pb-4">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
-                    <Heart className="h-3 w-3" />
-                    Cumpleaños
-                  </span>
-                  <h3 className="mt-2 font-serif text-xl font-semibold text-ink">
-                    Mi Cumpleaños & Estudio
-                  </h3>
-                </div>
-                <span className="rounded-xl bg-sage-soft px-3 py-1 text-xs font-semibold text-sage">
-                  Pública por link
+            <div className="card-surface overflow-hidden shadow-elevated">
+              <div className="flex items-center justify-between gap-3 border-b border-sand-border bg-canvas px-5 py-3 text-xs">
+                <span className="truncate font-mono font-medium text-ink-muted">
+                  wishly.app/share/cumple-sofia-2026
+                </span>
+                <span className="shrink-0 rounded-full bg-sage-soft px-2.5 py-0.5 font-semibold text-sage">
+                  Pública
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3">
-                {[
-                  {
-                    title: "Cafetera Espresso Manual",
-                    price: "$289",
-                    tag: "Prioridad alta",
-                    reserved: false,
-                  },
-                  {
-                    title: "Auriculares Inalámbricos",
-                    price: "$249",
-                    tag: "Reservado por Lucas",
-                    reserved: true,
-                  },
-                  {
-                    title: "Taller de Cerámica para Dos",
-                    price: "$90",
-                    tag: "Experiencias",
-                    reserved: false,
-                  },
-                ].map((preview) => (
-                  <div
-                    key={preview.title}
-                    className="flex items-center justify-between rounded-xl border border-sand-border/80 bg-canvas/70 px-4 py-3"
-                  >
-                    <div className="min-w-0 pr-3">
-                      <p
-                        className={`truncate text-sm font-semibold text-ink ${
-                          preview.reserved ? "line-through opacity-65" : ""
-                        }`}
-                      >
-                        {preview.title}
-                      </p>
-                      <p
-                        className={`mt-0.5 text-xs ${
-                          preview.reserved ? "font-semibold text-sage" : "text-ink-muted"
-                        }`}
-                      >
-                        {preview.tag}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-lg bg-surface px-2.5 py-1 text-xs font-bold text-ink shadow-sm">
-                      {preview.price}
+              <div className="p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                      <Heart className="h-3 w-3" />
+                      Cumpleaños
                     </span>
+                    <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-ink">
+                      Mi Cumpleaños & Estudio
+                    </h2>
                   </div>
-                ))}
-              </div>
+                  <span className="rounded-xl border border-sand-border bg-canvas px-3 py-1.5 text-xs font-bold tabular-nums text-ink">
+                    2 de 3 libres
+                  </span>
+                </div>
 
-              <div className="mt-5 flex items-center justify-between rounded-xl bg-sand/70 px-4 py-2.5 text-xs text-ink-muted">
-                <span className="truncate font-mono">wishly.app/share/cumple-sofia-2026</span>
-                <span className="ml-2 shrink-0 font-semibold text-accent">Compartir</span>
+                <div className="mt-5 space-y-2.5">
+                  {HERO_PREVIEW_ITEMS.map((preview) => (
+                    <div
+                      key={preview.title}
+                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+                        preview.reserved
+                          ? "border-sage/30 bg-sage-soft/50"
+                          : "border-sand-border bg-canvas"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p
+                          className={`truncate text-sm font-semibold text-ink ${
+                            preview.reserved ? "line-through opacity-75" : ""
+                          }`}
+                        >
+                          {preview.title}
+                        </p>
+                        <p
+                          className={`mt-0.5 flex items-center gap-1.5 text-xs ${
+                            preview.reserved ? "font-semibold text-sage" : "text-ink-muted"
+                          }`}
+                        >
+                          {preview.reserved && <CheckCircle2 className="h-3.5 w-3.5" />}
+                          <span>{preview.meta}</span>
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-lg bg-surface px-2.5 py-1 text-xs font-bold tabular-nums text-ink">
+                        {preview.price}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
-            Todo lo que necesitas para organizar tus deseos
-          </h2>
-          <p className="mt-2 text-sm text-ink-muted sm:text-base">
-            Simple para ti al crearla, cómodo para quienes te quieren sorprender.
-          </p>
-        </div>
-
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          <div className="card-surface p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
-              <Heart className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-lg font-semibold text-ink">1. Crea tu lista</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Agrega productos con precio estimado, enlace directo a la tienda, prioridad y
-              notas sobre talle o color.
+      {/* Workflow band: asymmetric rhythm replacing identical boxes */}
+      <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+              Simple de armar.
+              <span className="block text-ink-muted">Sin enredos al regalar.</span>
+            </h2>
+            <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+              Todo gira en torno a una lista clara y un enlace compartible que evita mensajes
+              repetidos y regalos duplicados.
             </p>
           </div>
 
-          <div className="card-surface p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sand text-ink">
-              <Link2 className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-lg font-semibold text-ink">2. Comparte tu enlace</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Genera un enlace único con un clic para enviarlo por WhatsApp, correo o redes.
-              Quien lo abra verá tu wishlist al instante.
-            </p>
+          <div className="divide-y divide-sand-border border-y border-sand-border lg:col-span-7">
+            {WORKFLOW_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex flex-col gap-4 py-6 sm:flex-row sm:items-start sm:justify-between"
+                >
+                  <div className="flex items-start gap-4">
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tone}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-bold tracking-tight text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 max-w-[52ch] text-sm leading-relaxed text-ink-muted">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 self-start rounded-lg bg-sand px-2.5 py-1 text-xs font-medium text-ink-muted sm:mt-1">
+                    {item.meta}
+                  </span>
+                </div>
+              );
+            })}
           </div>
-
-          <div className="card-surface p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sage-soft text-sage">
-              <Users className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-lg font-semibold text-ink">3. Evita regalos repetidos</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Tus invitados pueden reservar el regalo que eligieron y el estado se guarda en
-              PostgreSQL para todos.
-            </p>
-          </div>
-        </div>
-
-        {/* Account & security strip */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand-border bg-surface p-6 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand text-ink">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h3 className="text-base font-semibold text-ink">
-                Control total de tu cuenta y privacidad
-              </h3>
-              <p className="mt-0.5 text-sm text-ink-muted">
-                Activa o pausa el acceso público cuando quieras y actualiza tu contraseña desde
-                el panel de seguridad.
-              </p>
-            </div>
-          </div>
-          <Link href="/change-password" className="btn-secondary shrink-0">
-            Ir a seguridad
-          </Link>
         </div>
       </section>
     </div>
