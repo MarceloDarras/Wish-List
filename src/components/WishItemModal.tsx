@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AlertCircle, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { AlertCircle, ImagePlus, Loader2, Trash2, X } from "lucide-react";
 import type { Currency, WishCategory, WishItem, WishPriority } from "@/types/wishlist";
+import { apiRequest } from "@/lib/api-client";
 import { CATEGORIES, CURRENCIES, PRIORITIES, isValidHttpUrl } from "@/lib/format";
 
 interface WishItemModalProps {
@@ -11,6 +12,16 @@ interface WishItemModalProps {
   onClose: () => void;
   onSave: (data: Omit<WishItem, "id" | "createdAt">) => void;
 }
+
+interface CloudinarySignResponse {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  folder: string;
+  signature: string;
+}
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export function WishItemModal({
   isOpen,
@@ -27,10 +38,17 @@ export function WishItemModal({
   const [imageUrl, setImageUrl] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setError("");
+    setUploadingImage(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     if (initialItem) {
       setTitle(initialItem.title);
       setPrice(initialItem.price !== undefined ? String(initialItem.price) : "");
@@ -54,9 +72,77 @@ export function WishItemModal({
 
   if (!isOpen) return null;
 
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError("");
+    if (!file.type.startsWith("image/")) {
+      setError("Selecciona un archivo de imagen válido (JPG, PNG, WebP, etc.).");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError("La imagen supera el límite de 10 MB.");
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const signRes = await apiRequest<CloudinarySignResponse>("/api/cloudinary/sign", {
+        method: "POST",
+      });
+      if (!signRes.ok) {
+        setError(signRes.error);
+        return;
+      }
+
+      const { cloudName, apiKey, timestamp, folder, signature } = signRes.data;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", apiKey);
+      formData.append("timestamp", String(timestamp));
+      formData.append("folder", folder);
+      formData.append("signature", signature);
+
+      const uploadRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      const uploadJson = (await uploadRes.json().catch(() => ({}))) as {
+        secure_url?: string;
+        error?: { message?: string };
+      };
+
+      if (!uploadRes.ok || !uploadJson.secure_url) {
+        setError(
+          uploadJson.error?.message || "No se pudo subir la imagen a Cloudinary."
+        );
+        return;
+      }
+
+      setImageUrl(uploadJson.secure_url);
+    } catch {
+      setError("Error de red al subir la imagen a Cloudinary.");
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (uploadingImage) {
+      setError("Espera a que termine de subirse la imagen.");
+      return;
+    }
 
     if (!title.trim()) {
       setError("El nombre del deseo es obligatorio.");
@@ -116,7 +202,7 @@ export function WishItemModal({
         </div>
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -226,16 +312,66 @@ export function WishItemModal({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="wish-image" className="block text-sm font-medium text-ink">
-              URL de imagen (opcional)
-            </label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="wish-image" className="block text-sm font-medium text-ink">
+                Imagen (opcional)
+              </label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageFileChange}
+                className="hidden"
+                aria-label="Subir imagen a Cloudinary"
+              />
+              <button
+                type="button"
+                disabled={uploadingImage}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sand-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-sand disabled:opacity-50"
+              >
+                {uploadingImage ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+                    <span>Subiendo...</span>
+                  </>
+                ) : (
+                  <>
+                    <ImagePlus className="h-3.5 w-3.5 text-accent" />
+                    <span>Subir archivo</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {imageUrl && isValidHttpUrl(imageUrl) && (
+              <div className="relative h-36 w-full overflow-hidden rounded-xl border border-sand-border bg-canvas">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl}
+                  alt="Vista previa del deseo"
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setImageUrl("")}
+                  aria-label="Quitar imagen"
+                  title="Quitar imagen"
+                  className="absolute right-2 top-2 rounded-lg bg-canvas/90 p-1.5 text-ink shadow-sm transition-colors hover:text-red-600"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
             <input
               id="wish-image"
               type="url"
-              placeholder="https://..."
+              placeholder="O pega una URL de imagen (https://...)"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
+              disabled={uploadingImage}
               className="input-field"
             />
           </div>
@@ -258,8 +394,12 @@ export function WishItemModal({
             <button type="button" onClick={onClose} className="btn-secondary">
               Cancelar
             </button>
-            <button type="submit" className="btn-primary">
-              {initialItem ? "Guardar cambios" : "Agregar deseo"}
+            <button type="submit" disabled={uploadingImage} className="btn-primary">
+              {uploadingImage
+                ? "Subiendo imagen..."
+                : initialItem
+                  ? "Guardar cambios"
+                  : "Agregar deseo"}
             </button>
           </div>
         </form>
