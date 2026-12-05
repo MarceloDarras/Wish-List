@@ -3,8 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { AppChrome } from "@/components/AppChrome";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -41,9 +40,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col font-sans text-ink antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <AppChrome>{children}</AppChrome>
           </AuthProvider>
         </ThemeProvider>
       </body>

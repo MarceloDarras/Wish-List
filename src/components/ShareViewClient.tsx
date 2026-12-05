@@ -130,9 +130,21 @@ export function ShareViewClient({ slug }: { slug: string }) {
     });
   }, [wishlist, categoryFilter, search]);
 
+  const brandHeader = (
+    <div className="mb-6 flex items-center">
+      <div className="flex items-center gap-2.5 text-ink">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
+          <Gift className="h-5 w-5" />
+        </span>
+        <span className="font-serif text-xl font-semibold tracking-tight">Wishly</span>
+      </div>
+    </div>
+  );
+
   if (status === "loading") {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {brandHeader}
         <div className="card-surface h-52 animate-pulse" />
       </div>
     );
@@ -140,21 +152,25 @@ export function ShareViewClient({ slug }: { slug: string }) {
 
   if (status === "private") {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="card-surface p-8">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sand text-ink">
-            <Lock className="h-6 w-6" />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {brandHeader}
+        <div className="mx-auto max-w-lg py-10 text-center">
+          <div className="card-surface p-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sand text-ink">
+              <Lock className="h-6 w-6" />
+            </div>
+            <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
+              Esta wishlist es privada
+            </h1>
+            <p className="mt-2 text-sm text-ink-muted">
+              Su creador desactivó temporalmente el enlace público. Pídele que habilite la
+              visibilidad pública para poder verla.
+            </p>
+            <Link href="/register" className="btn-primary mt-6">
+              <UserPlus className="h-4 w-4" />
+              <span>Crear mi cuenta gratis</span>
+            </Link>
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
-            Esta wishlist es privada
-          </h1>
-          <p className="mt-2 text-sm text-ink-muted">
-            Su creador desactivó temporalmente el enlace público. Pídele que habilite la
-            visibilidad pública para poder verla.
-          </p>
-          <Link href="/" className="btn-primary mt-6">
-            Volver al inicio
-          </Link>
         </div>
       </div>
     );
@@ -162,21 +178,25 @@ export function ShareViewClient({ slug }: { slug: string }) {
 
   if (status === "missing" || !wishlist) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="card-surface p-8">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-            <Gift className="h-6 w-6" />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {brandHeader}
+        <div className="mx-auto max-w-lg py-10 text-center">
+          <div className="card-surface p-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+              <Gift className="h-6 w-6" />
+            </div>
+            <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
+              Wishlist no encontrada
+            </h1>
+            <p className="mt-2 text-sm text-ink-muted">
+              {errorMessage ||
+                "El enlace compartido parece inválido o la lista ya no existe."}
+            </p>
+            <Link href="/register" className="btn-primary mt-6">
+              <UserPlus className="h-4 w-4" />
+              <span>Crear mi cuenta gratis</span>
+            </Link>
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">
-            Wishlist no encontrada
-          </h1>
-          <p className="mt-2 text-sm text-ink-muted">
-            {errorMessage ||
-              "El enlace compartido parece inválido o la lista ya no existe."}
-          </p>
-          <Link href="/" className="btn-primary mt-6">
-            Ir al inicio
-          </Link>
         </div>
       </div>
     );
@@ -186,6 +206,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {brandHeader}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-sand-border bg-surface px-4 py-3 text-sm font-medium text-ink shadow-elevated">
           <CheckCircle2 className="h-4 w-4 text-sage" />
