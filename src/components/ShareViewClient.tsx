@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { WishCard } from "@/components/WishCard";
+import { WishDetailModal } from "@/components/WishDetailModal";
 import { apiRequest } from "@/lib/api-client";
 import { CATEGORIES } from "@/lib/format";
 import type { WishItem, Wishlist } from "@/types/wishlist";
@@ -23,6 +24,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [reserveTarget, setReserveTarget] = useState<WishItem | null>(null);
   const [guestName, setGuestName] = useState("");
   const [submittingReserve, setSubmittingReserve] = useState(false);
@@ -268,6 +270,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
               key={item.id}
               item={item}
               mode="visitor"
+              onSelect={(target) => setSelectedItemId(target.id)}
               onToggleReserve={(target) => void handleReserveClick(target)}
             />
           ))}
@@ -289,6 +292,18 @@ export function ShareViewClient({ slug }: { slug: string }) {
           <span>Crear mi cuenta gratis</span>
         </Link>
       </div>
+
+      {/* Detail modal */}
+      <WishDetailModal
+        item={
+          selectedItemId
+            ? wishlist.items.find((it) => it.id === selectedItemId) || null
+            : null
+        }
+        mode="visitor"
+        onClose={() => setSelectedItemId(null)}
+        onToggleReserve={(target) => void handleReserveClick(target)}
+      />
 
       {/* Reserve modal */}
       {reserveTarget && (

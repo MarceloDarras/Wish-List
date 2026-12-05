@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { WishCard } from "@/components/WishCard";
+import { WishDetailModal } from "@/components/WishDetailModal";
 import { WishItemModal } from "@/components/WishItemModal";
 import { ShareModal } from "@/components/ShareModal";
 import { apiRequest } from "@/lib/api-client";
@@ -42,6 +43,7 @@ export default function WishlistPage() {
   // Modals & header edit
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<WishItem | null>(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [editingHeader, setEditingHeader] = useState(false);
   const [headerTitle, setHeaderTitle] = useState("");
@@ -301,6 +303,11 @@ export default function WishlistPage() {
   );
   const currencyEntries = Object.entries(totalsByCurrency) as Array<[Currency, number]>;
 
+  const selectedItem =
+    selectedItemId && wishlist
+      ? wishlist.items.find((it) => it.id === selectedItemId) || null
+      : null;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       {apiError && (
@@ -555,6 +562,7 @@ export default function WishlistPage() {
               key={item.id}
               item={item}
               mode="owner"
+              onSelect={(target) => setSelectedItemId(target.id)}
               onEdit={(target) => {
                 setEditingItem(target);
                 setItemModalOpen(true);
@@ -579,6 +587,18 @@ export default function WishlistPage() {
       )}
 
       {/* Modals */}
+      <WishDetailModal
+        item={selectedItem}
+        mode="owner"
+        onClose={() => setSelectedItemId(null)}
+        onEdit={(target) => {
+          setEditingItem(target);
+          setItemModalOpen(true);
+        }}
+        onDelete={handleDeleteItem}
+        onToggleReserve={handleToggleReserveOwner}
+      />
+
       <WishItemModal
         isOpen={itemModalOpen}
         initialItem={editingItem}

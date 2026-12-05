@@ -2,42 +2,20 @@
 
 import React from "react";
 import {
-  BookOpen,
   CheckCircle2,
   ExternalLink,
   Gift,
-  Home,
-  Laptop,
   Pencil,
-  Shirt,
-  Sparkles,
-  Tag,
   Trash2,
 } from "lucide-react";
-import type { WishCategory, WishItem } from "@/types/wishlist";
+import type { WishItem } from "@/types/wishlist";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { formatPrice, getPriorityMeta } from "@/lib/format";
-
-function CategoryIcon({ category }: { category: WishCategory }) {
-  const props = { className: "h-7 w-7" };
-  switch (category) {
-    case "Tecnología":
-      return <Laptop {...props} />;
-    case "Hogar":
-      return <Home {...props} />;
-    case "Moda":
-      return <Shirt {...props} />;
-    case "Libros":
-      return <BookOpen {...props} />;
-    case "Experiencias":
-      return <Sparkles {...props} />;
-    default:
-      return <Tag {...props} />;
-  }
-}
 
 interface WishCardProps {
   item: WishItem;
   mode: "owner" | "visitor";
+  onSelect?: (item: WishItem) => void;
   onEdit?: (item: WishItem) => void;
   onDelete?: (itemId: string) => void;
   onToggleReserve?: (item: WishItem) => void;
@@ -46,6 +24,7 @@ interface WishCardProps {
 export function WishCard({
   item,
   mode,
+  onSelect,
   onEdit,
   onDelete,
   onToggleReserve,
@@ -53,11 +32,23 @@ export function WishCard({
   const priority = getPriorityMeta(item.priority);
   const isReserved = Boolean(item.reservedBy);
 
+  const handleCardKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (!onSelect || e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onSelect(item);
+    }
+  };
+
   return (
     <article
+      onClick={onSelect ? () => onSelect(item) : undefined}
+      onKeyDown={onSelect ? handleCardKeyDown : undefined}
+      role={onSelect ? "button" : undefined}
+      tabIndex={onSelect ? 0 : undefined}
       className={`card-surface group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated ${
-        isReserved ? "ring-1 ring-sage/30" : ""
-      }`}
+        onSelect ? "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" : ""
+      } ${isReserved ? "ring-1 ring-sage/30" : ""}`}
     >
       {/* Visual header / image */}
       <div className="relative h-44 w-full overflow-hidden border-b border-sand-border/60">
@@ -121,6 +112,7 @@ export function WishCard({
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover hover:underline"
             >
               <span>Ver producto</span>
@@ -135,7 +127,10 @@ export function WishCard({
               {onToggleReserve && (
                 <button
                   type="button"
-                  onClick={() => onToggleReserve(item)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleReserve(item);
+                  }}
                   title={
                     isReserved ? "Marcar como disponible" : "Marcar como reservado/recibido"
                   }
@@ -151,7 +146,10 @@ export function WishCard({
               {onEdit && (
                 <button
                   type="button"
-                  onClick={() => onEdit(item)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(item);
+                  }}
                   aria-label="Editar deseo"
                   className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-sand hover:text-ink"
                 >
@@ -161,7 +159,10 @@ export function WishCard({
               {onDelete && (
                 <button
                   type="button"
-                  onClick={() => onDelete(item.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(item.id);
+                  }}
                   aria-label="Eliminar deseo"
                   className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
                 >
@@ -173,7 +174,10 @@ export function WishCard({
             onToggleReserve && (
               <button
                 type="button"
-                onClick={() => onToggleReserve(item)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleReserve(item);
+                }}
                 className={
                   isReserved
                     ? "btn-secondary px-3 py-1.5 text-xs"
