@@ -80,14 +80,20 @@ export async function PATCH(
       }
 
       if (body.reservedBy !== undefined) {
-        const reservedBy = body.reservedBy ? body.reservedBy.trim() : null;
-        await client.query(
-          `UPDATE wishlist
-           SET reservado_por = $1,
-               reservado_at = $2
-           WHERE usuario_id = $3 AND item_id = $4`,
-          [reservedBy, reservedBy ? new Date().toISOString() : null, userId, itemId]
+        const ownerRes = await client.query<{ mostrar_reservados: boolean }>(
+          "SELECT mostrar_reservados FROM usuario WHERE id = $1 LIMIT 1",
+          [userId]
         );
+        if (ownerRes.rows[0]?.mostrar_reservados !== false) {
+          const reservedBy = body.reservedBy ? body.reservedBy.trim() : null;
+          await client.query(
+            `UPDATE wishlist
+             SET reservado_por = $1,
+                 reservado_at = $2
+             WHERE usuario_id = $3 AND item_id = $4`,
+            [reservedBy, reservedBy ? new Date().toISOString() : null, userId, itemId]
+          );
+        }
       }
     });
 

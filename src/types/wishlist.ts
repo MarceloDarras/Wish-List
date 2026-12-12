@@ -45,6 +45,7 @@ export interface Wishlist {
   occasion: string;
   description: string;
   isPublic: boolean;
+  showReserved: boolean;
   items: WishItem[];
   updatedAt: string;
 }

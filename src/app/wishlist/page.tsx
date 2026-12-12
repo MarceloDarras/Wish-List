@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  AlertTriangle,
   Check,
   Copy,
   Edit3,
@@ -49,6 +50,7 @@ export default function WishlistPage() {
   const [headerTitle, setHeaderTitle] = useState("");
   const [headerOccasion, setHeaderOccasion] = useState("");
   const [headerDescription, setHeaderDescription] = useState("");
+  const [headerShowReserved, setHeaderShowReserved] = useState(true);
   const [quickCopied, setQuickCopied] = useState(false);
 
   const loadWishlist = useCallback(async () => {
@@ -68,6 +70,10 @@ export default function WishlistPage() {
     setHeaderTitle(res.data.wishlist.title);
     setHeaderOccasion(res.data.wishlist.occasion);
     setHeaderDescription(res.data.wishlist.description);
+    setHeaderShowReserved(res.data.wishlist.showReserved);
+    if (!res.data.wishlist.showReserved) {
+      setStatusFilter("all");
+    }
   }, [user]);
 
   useEffect(() => {
@@ -85,6 +91,7 @@ export default function WishlistPage() {
         title: headerTitle.trim() || wishlist.title,
         occasion: headerOccasion.trim() || "General",
         description: headerDescription.trim(),
+        showReserved: wishlist.showReserved ? headerShowReserved : false,
       }),
     });
 
@@ -94,6 +101,10 @@ export default function WishlistPage() {
     }
 
     setWishlist(res.data.wishlist);
+    setHeaderShowReserved(res.data.wishlist.showReserved);
+    if (!res.data.wishlist.showReserved) {
+      setStatusFilter("all");
+    }
     setEditingHeader(false);
   };
 
@@ -189,8 +200,10 @@ export default function WishlistPage() {
     return wishlist.items
       .filter((item) => {
         if (categoryFilter !== "all" && item.category !== categoryFilter) return false;
-        if (statusFilter === "available" && item.reservedBy) return false;
-        if (statusFilter === "reserved" && !item.reservedBy) return false;
+        if (wishlist.showReserved) {
+          if (statusFilter === "available" && item.reservedBy) return false;
+          if (statusFilter === "reserved" && !item.reservedBy) return false;
+        }
         if (search.trim()) {
           const q = search.toLowerCase();
           const inTitle = item.title.toLowerCase().includes(q);
@@ -361,6 +374,67 @@ export default function WishlistPage() {
                 className="input-field resize-none"
               />
             </div>
+            <fieldset className="space-y-2.5">
+              <legend className="field-label">¿Quieres ver los deseos reservados?</legend>
+              <div className="flex flex-wrap gap-3">
+                <label
+                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+                    headerShowReserved
+                      ? "border-accent bg-accent-soft/40 text-ink"
+                      : "border-sand-border bg-canvas text-ink-muted"
+                  } ${!wishlist.showReserved ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
+                >
+                  <input
+                    type="radio"
+                    name="show-reserved"
+                    value="yes"
+                    checked={headerShowReserved}
+                    disabled={!wishlist.showReserved}
+                    onChange={() => setHeaderShowReserved(true)}
+                    className="h-4 w-4 accent-accent"
+                  />
+                  <span>Sí, mostrar reservados</span>
+                </label>
+
+                <label
+                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+                    !headerShowReserved
+                      ? "border-accent bg-accent-soft/40 text-ink"
+                      : "border-sand-border bg-canvas text-ink-muted"
+                  } ${!wishlist.showReserved ? "cursor-not-allowed opacity-80" : "cursor-pointer"}`}
+                >
+                  <input
+                    type="radio"
+                    name="show-reserved"
+                    value="no"
+                    checked={!headerShowReserved}
+                    disabled={!wishlist.showReserved}
+                    onChange={() => setHeaderShowReserved(false)}
+                    className="h-4 w-4 accent-accent"
+                  />
+                  <span>No, mantener en secreto</span>
+                </label>
+              </div>
+
+              {!wishlist.showReserved ? (
+                <p className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    Esta opción quedó bloqueada en «No» de forma permanente para conservar las
+                    sorpresas.
+                  </span>
+                </p>
+              ) : !headerShowReserved ? (
+                <div className="alert-error border-red-400/80 py-2.5 text-xs leading-relaxed dark:border-red-500/50">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    <strong>Advertencia:</strong> Esta decisión es permanente y no se puede
+                    cambiar después de guardar. Si eliges «No», ya no podrás volver a ver qué
+                    regalos fueron reservados.
+                  </span>
+                </div>
+              ) : null}
+            </fieldset>
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
@@ -410,7 +484,13 @@ export default function WishlistPage() {
                   </h1>
                   <button
                     type="button"
-                    onClick={() => setEditingHeader(true)}
+                    onClick={() => {
+                      setHeaderTitle(wishlist.title);
+                      setHeaderOccasion(wishlist.occasion);
+                      setHeaderDescription(wishlist.description);
+                      setHeaderShowReserved(wishlist.showReserved);
+                      setEditingHeader(true);
+                    }}
                     aria-label="Editar título y descripción"
                     title="Editar título y descripción"
                     className="rounded-xl p-2 text-ink-muted transition-colors hover:bg-sand hover:text-ink"
@@ -461,18 +541,22 @@ export default function WishlistPage() {
                   {wishlist.items.length}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs font-medium text-ink-muted">Disponibles</dt>
-                <dd className="mt-1 text-2xl font-bold tabular-nums text-ink">
-                  {availableCount}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-sage">Reservados</dt>
-                <dd className="mt-1 text-2xl font-bold tabular-nums text-sage">
-                  {reservedCount}
-                </dd>
-              </div>
+              {wishlist.showReserved && (
+                <>
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">Disponibles</dt>
+                    <dd className="mt-1 text-2xl font-bold tabular-nums text-ink">
+                      {availableCount}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-sage">Reservados</dt>
+                    <dd className="mt-1 text-2xl font-bold tabular-nums text-sage">
+                      {reservedCount}
+                    </dd>
+                  </div>
+                </>
+              )}
               <div>
                 <dt className="text-xs font-medium text-ink-muted">
                   {currencyEntries.length === 1
@@ -520,16 +604,18 @@ export default function WishlistPage() {
             ))}
           </select>
 
-          <select
-            aria-label="Filtrar por estado"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="input-field w-auto bg-surface"
-          >
-            <option value="all">Todos los estados</option>
-            <option value="available">Disponibles</option>
-            <option value="reserved">Reservados</option>
-          </select>
+          {wishlist.showReserved && (
+            <select
+              aria-label="Filtrar por estado"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+              className="input-field w-auto bg-surface"
+            >
+              <option value="all">Todos los estados</option>
+              <option value="available">Disponibles</option>
+              <option value="reserved">Reservados</option>
+            </select>
+          )}
 
           <select
             aria-label="Ordenar deseos"
@@ -577,7 +663,7 @@ export default function WishlistPage() {
                 setItemModalOpen(true);
               }}
               onDelete={handleDeleteItem}
-              onToggleReserve={handleToggleReserveOwner}
+              onToggleReserve={wishlist.showReserved ? handleToggleReserveOwner : undefined}
             />
           ))}
           <button
@@ -599,13 +685,14 @@ export default function WishlistPage() {
       <WishDetailModal
         item={selectedItem}
         mode="owner"
+        hideReservationStatus={!wishlist.showReserved}
         onClose={() => setSelectedItemId(null)}
         onEdit={(target) => {
           setEditingItem(target);
           setItemModalOpen(true);
         }}
         onDelete={handleDeleteItem}
-        onToggleReserve={handleToggleReserveOwner}
+        onToggleReserve={wishlist.showReserved ? handleToggleReserveOwner : undefined}
       />
 
       <WishItemModal

@@ -31,11 +31,22 @@ export async function PATCH(request: Request) {
       occasion?: string;
       description?: string;
       isPublic?: boolean;
+      showReserved?: boolean;
     };
 
     const current = await getWishlistByUserId(userId);
     if (!current) {
       return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+    }
+
+    if (!current.showReserved && body.showReserved === true) {
+      return NextResponse.json(
+        {
+          error:
+            "La opción de ocultar deseos reservados es permanente y no se puede volver a activar.",
+        },
+        { status: 400 }
+      );
     }
 
     const nextTitle = body.title !== undefined ? body.title.trim() || current.title : current.title;
@@ -45,6 +56,11 @@ export async function PATCH(request: Request) {
       body.description !== undefined ? body.description.trim() : current.description;
     const nextIsPublic =
       body.isPublic !== undefined ? Boolean(body.isPublic) : current.isPublic;
+    const nextShowReserved = current.showReserved
+      ? body.showReserved !== undefined
+        ? Boolean(body.showReserved)
+        : current.showReserved
+      : false;
     const nextSlug =
       body.title !== undefined && body.title.trim()
         ? `${slugify(nextTitle)}-${userId}`
@@ -56,9 +72,18 @@ export async function PATCH(request: Request) {
            wishlist_ocasion = $2,
            wishlist_descripcion = $3,
            wishlist_publica = $4,
-           share_slug = $5
-       WHERE id = $6`,
-      [nextTitle, nextOccasion, nextDescription, nextIsPublic, nextSlug, userId]
+           mostrar_reservados = $5,
+           share_slug = $6
+       WHERE id = $7`,
+      [
+        nextTitle,
+        nextOccasion,
+        nextDescription,
+        nextIsPublic,
+        nextShowReserved,
+        nextSlug,
+        userId,
+      ]
     );
 
     const updated = await getWishlistByUserId(userId);

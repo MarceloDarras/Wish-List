@@ -3,7 +3,10 @@ import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg
 declare global {
   var __wishlyPgPool: Pool | undefined;
   var __wishlySchemaReady: Promise<void> | undefined;
+  var __wishlySchemaVersion: number | undefined;
 }
+
+const SCHEMA_VERSION = 2;
 
 export class DatabaseConfigError extends Error {
   constructor(message = "DATABASE_URL no está configurada en las variables de entorno.") {
@@ -48,9 +51,13 @@ CREATE TABLE IF NOT EXISTS usuario (
   wishlist_ocasion VARCHAR(80) NOT NULL DEFAULT 'General',
   wishlist_descripcion TEXT NOT NULL DEFAULT '',
   wishlist_publica BOOLEAN NOT NULL DEFAULT TRUE,
+  mostrar_reservados BOOLEAN NOT NULL DEFAULT TRUE,
   share_slug VARCHAR(120) NOT NULL UNIQUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE usuario
+  ADD COLUMN IF NOT EXISTS mostrar_reservados BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE IF NOT EXISTS item (
   id SERIAL PRIMARY KEY,
@@ -82,12 +89,14 @@ CREATE INDEX IF NOT EXISTS idx_usuario_share_slug ON usuario(share_slug);
 
 export async function ensureSchema(): Promise<void> {
   const pool = getPool();
-  if (!global.__wishlySchemaReady) {
+  if (!global.__wishlySchemaReady || global.__wishlySchemaVersion !== SCHEMA_VERSION) {
+    global.__wishlySchemaVersion = SCHEMA_VERSION;
     global.__wishlySchemaReady = pool
       .query(SCHEMA_SQL)
       .then(() => undefined)
       .catch((err) => {
         global.__wishlySchemaReady = undefined;
+        global.__wishlySchemaVersion = undefined;
         throw err;
       });
   }

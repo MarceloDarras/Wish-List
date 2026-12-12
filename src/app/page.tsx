@@ -148,8 +148,10 @@ export default function HomePage() {
                     </h2>
                     <p className="mt-1.5 text-sm tabular-nums text-ink-muted">
                       {wishlist.items.length}{" "}
-                      {wishlist.items.length === 1 ? "deseo guardado" : "deseos guardados"} ·{" "}
-                      {reservedCount} {reservedCount === 1 ? "reservado" : "reservados"}
+                      {wishlist.items.length === 1 ? "deseo guardado" : "deseos guardados"}
+                      {wishlist.showReserved
+                        ? ` · ${reservedCount} ${reservedCount === 1 ? "reservado" : "reservados"}`
+                        : ""}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2.5">

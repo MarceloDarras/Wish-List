@@ -10,9 +10,13 @@ CREATE TABLE IF NOT EXISTS usuario (
   wishlist_ocasion VARCHAR(80) NOT NULL DEFAULT 'General',
   wishlist_descripcion TEXT NOT NULL DEFAULT '',
   wishlist_publica BOOLEAN NOT NULL DEFAULT TRUE,
+  mostrar_reservados BOOLEAN NOT NULL DEFAULT TRUE,
   share_slug VARCHAR(120) NOT NULL UNIQUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE usuario
+  ADD COLUMN IF NOT EXISTS mostrar_reservados BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE IF NOT EXISTS item (
   id SERIAL PRIMARY KEY,

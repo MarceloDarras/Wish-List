@@ -16,6 +16,7 @@ export interface UsuarioRow {
   wishlist_ocasion: string;
   wishlist_descripcion: string;
   wishlist_publica: boolean;
+  mostrar_reservados: boolean;
   share_slug: string;
   created_at: Date | string;
 }
@@ -55,7 +56,10 @@ export function mapUserRow(row: UsuarioRow): PublicUser {
   };
 }
 
-export function mapJoinedWishItemRow(row: JoinedWishItemRow): WishItem {
+export function mapJoinedWishItemRow(
+  row: JoinedWishItemRow,
+  includeReservations = true
+): WishItem {
   const numericPrice =
     row.precio !== null && row.precio !== undefined ? Number(row.precio) : undefined;
 
@@ -69,13 +73,21 @@ export function mapJoinedWishItemRow(row: JoinedWishItemRow): WishItem {
     url: row.url || undefined,
     imageUrl: row.imagen_url || undefined,
     notes: row.notas || undefined,
-    reservedBy: row.reservado_por || undefined,
-    reservedAt: row.reservado_at ? new Date(row.reservado_at).toISOString() : undefined,
+    reservedBy: includeReservations ? row.reservado_por || undefined : undefined,
+    reservedAt:
+      includeReservations && row.reservado_at
+        ? new Date(row.reservado_at).toISOString()
+        : undefined,
     createdAt: new Date(row.created_at).toISOString(),
   };
 }
 
-function mapWishlist(userRow: UsuarioRow, itemRows: JoinedWishItemRow[]): Wishlist {
+function mapWishlist(
+  userRow: UsuarioRow,
+  itemRows: JoinedWishItemRow[],
+  includeReservations = true
+): Wishlist {
+  const showReserved = userRow.mostrar_reservados !== false;
   return {
     id: String(userRow.id),
     shareSlug: userRow.share_slug,
@@ -85,7 +97,8 @@ function mapWishlist(userRow: UsuarioRow, itemRows: JoinedWishItemRow[]): Wishli
     occasion: userRow.wishlist_ocasion,
     description: userRow.wishlist_descripcion,
     isPublic: userRow.wishlist_publica,
-    items: itemRows.map(mapJoinedWishItemRow),
+    showReserved,
+    items: itemRows.map((row) => mapJoinedWishItemRow(row, includeReservations)),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -120,7 +133,9 @@ export async function getWishlistByUserId(userId: number): Promise<Wishlist | nu
   if (!userRow) return null;
 
   const itemsRes = await query<JoinedWishItemRow>(JOINED_ITEMS_SQL, [userId]);
-  return mapWishlist(userRow, itemsRes.rows);
+  // If owner chose not to see reservations (surprise mode), hide reservation fields from owner
+  const includeReservations = userRow.mostrar_reservados !== false;
+  return mapWishlist(userRow, itemsRes.rows, includeReservations);
 }
 
 export async function getPublicWishlistBySlug(

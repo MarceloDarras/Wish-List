@@ -17,6 +17,7 @@ import { formatPrice, getPriorityMeta } from "@/lib/format";
 interface WishDetailModalProps {
   item: WishItem | null;
   mode: "owner" | "visitor";
+  hideReservationStatus?: boolean;
   onClose: () => void;
   onEdit?: (item: WishItem) => void;
   onDelete?: (itemId: string) => void;
@@ -26,6 +27,7 @@ interface WishDetailModalProps {
 export function WishDetailModal({
   item,
   mode,
+  hideReservationStatus = false,
   onClose,
   onEdit,
   onDelete,
@@ -103,16 +105,17 @@ export function WishDetailModal({
             <span className="inline-flex items-center rounded-full border border-sand-border bg-sand px-3 py-1 text-xs font-medium text-ink">
               {item.category}
             </span>
-            {isReserved ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 text-xs font-semibold text-white">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Reservado{item.reservedBy ? ` por ${item.reservedBy}` : ""}</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-sage-soft px-3 py-1 text-xs font-semibold text-sage">
-                Disponible
-              </span>
-            )}
+            {!hideReservationStatus &&
+              (isReserved ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 text-xs font-semibold text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Reservado{item.reservedBy ? ` por ${item.reservedBy}` : ""}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full bg-sage-soft px-3 py-1 text-xs font-semibold text-sage">
+                  Disponible
+                </span>
+              ))}
           </div>
 
           {/* Title & Price */}
