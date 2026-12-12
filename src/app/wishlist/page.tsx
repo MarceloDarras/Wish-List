@@ -164,21 +164,6 @@ export default function WishlistPage() {
     setWishlist(res.data.wishlist);
   };
 
-  const handleToggleReserveOwner = async (item: WishItem) => {
-    setApiError("");
-    const res = await apiRequest<{ wishlist: Wishlist }>(`/api/wishlist/items/${item.id}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        reservedBy: item.reservedBy ? null : "Alguien especial",
-      }),
-    });
-    if (!res.ok) {
-      setApiError(res.error);
-      return;
-    }
-    setWishlist(res.data.wishlist);
-  };
-
   const handleQuickCopy = async () => {
     if (!wishlist || typeof window === "undefined") return;
     const url = buildShareUrl(window.location.origin, wishlist);
@@ -663,7 +648,6 @@ export default function WishlistPage() {
                 setItemModalOpen(true);
               }}
               onDelete={handleDeleteItem}
-              onToggleReserve={wishlist.showReserved ? handleToggleReserveOwner : undefined}
             />
           ))}
           <button
@@ -692,7 +676,6 @@ export default function WishlistPage() {
           setItemModalOpen(true);
         }}
         onDelete={handleDeleteItem}
-        onToggleReserve={wishlist.showReserved ? handleToggleReserveOwner : undefined}
       />
 
       <WishItemModal

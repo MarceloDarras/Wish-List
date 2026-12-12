@@ -124,25 +124,6 @@ export function WishCard({
 
           {mode === "owner" ? (
             <div className="flex items-center gap-1">
-              {onToggleReserve && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleReserve(item);
-                  }}
-                  title={
-                    isReserved ? "Marcar como disponible" : "Marcar como reservado/recibido"
-                  }
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                    isReserved
-                      ? "bg-sage-soft text-sage hover:bg-sage/20"
-                      : "bg-sand text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  {isReserved ? "Liberar" : "Reservado"}
-                </button>
-              )}
               {onEdit && (
                 <button
                   type="button"

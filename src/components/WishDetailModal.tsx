@@ -179,17 +179,6 @@ export function WishDetailModal({
 
             {mode === "owner" ? (
               <div className="flex flex-wrap items-center gap-2">
-                {onToggleReserve && (
-                  <button
-                    type="button"
-                    onClick={() => onToggleReserve(item)}
-                    className={`btn-secondary px-4 py-2 text-sm ${
-                      isReserved ? "text-sage" : ""
-                    }`}
-                  >
-                    {isReserved ? "Marcar disponible" : "Marcar reservado"}
-                  </button>
-                )}
                 {onEdit && (
                   <button
                     type="button"
