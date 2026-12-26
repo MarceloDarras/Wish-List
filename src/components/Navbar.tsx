@@ -4,42 +4,55 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Check,
   Gift,
   Heart,
+  Layers,
   LogIn,
   LogOut,
   Menu,
   Moon,
+  Palette,
   Sun,
   UserPlus,
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@/context/ThemeContext";
+import { PALETTE_OPTIONS, useTheme } from "@/context/ThemeContext";
 
 export function Navbar() {
   const { user, isLoading, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, glass, toggleGlass, palette, setPalette } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [paletteMenuOpen, setPaletteMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const paletteMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setUserMenuOpen(false);
+    setPaletteMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!userMenuOpen) return;
+    if (!userMenuOpen && !paletteMenuOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setUserMenuOpen(false);
+      }
+      if (
+        paletteMenuRef.current &&
+        !paletteMenuRef.current.contains(event.target as Node)
+      ) {
+        setPaletteMenuOpen(false);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setUserMenuOpen(false);
+        setPaletteMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -48,7 +61,10 @@ export function Navbar() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [userMenuOpen]);
+  }, [userMenuOpen, paletteMenuOpen]);
+
+  const activePalette =
+    PALETTE_OPTIONS.find((opt) => opt.id === palette) ?? PALETTE_OPTIONS[0];
 
   const handleLogout = async () => {
     setUserMenuOpen(false);
@@ -72,7 +88,7 @@ export function Navbar() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
             <Gift className="h-5 w-5" />
           </span>
-          <span className="text-xl font-bold tracking-tight">Wishly</span>
+          <span className="text-xl font-bold tracking-tight">PickWish</span>
         </Link>
 
         {/* Desktop navigation */}
@@ -97,6 +113,78 @@ export function Navbar() {
 
         {/* Desktop auth actions */}
         <div className="hidden items-center gap-2 md:flex">
+          <div className="relative" ref={paletteMenuRef}>
+            <button
+              type="button"
+              onClick={() => setPaletteMenuOpen((prev) => !prev)}
+              aria-label="Cambiar paleta de colores"
+              aria-expanded={paletteMenuOpen}
+              aria-haspopup="menu"
+              title={`Paleta: ${activePalette.label}`}
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-sand hover:text-ink"
+            >
+              <Palette className="h-4 w-4" />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-1.5 right-1.5 h-2 w-2 rounded-full ring-1 ring-white dark:ring-black/40"
+                style={{
+                  backgroundColor:
+                    theme === "dark" ? activePalette.darkSwatch : activePalette.lightSwatch,
+                }}
+              />
+            </button>
+
+            {paletteMenuOpen && (
+              <div
+                role="menu"
+                className="card-surface absolute right-0 z-50 mt-2 w-44 p-1.5 shadow-elevated"
+              >
+                {PALETTE_OPTIONS.map((opt) => {
+                  const selected = opt.id === palette;
+                  const swatch = theme === "dark" ? opt.darkSwatch : opt.lightSwatch;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setPalette(opt.id);
+                        setPaletteMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                        selected ? "bg-accent-soft text-accent" : "text-ink hover:bg-sand"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 rounded-full border border-black/10 dark:border-white/20"
+                          style={{ backgroundColor: swatch }}
+                        />
+                        <span>{opt.label}</span>
+                      </span>
+                      {selected && <Check className="h-3.5 w-3.5" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={toggleGlass}
+            aria-pressed={glass}
+            aria-label={glass ? "Desactivar efecto cristal" : "Activar efecto cristal"}
+            title={glass ? "Glassmorphism activo" : "Activar glassmorphism"}
+            className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+              glass
+                ? "bg-accent-soft text-accent hover:opacity-85"
+                : "text-ink-muted hover:bg-sand hover:text-ink"
+            }`}
+          >
+            <Layers className="h-4 w-4" />
+          </button>
           <button
             type="button"
             onClick={toggleTheme}
@@ -171,6 +259,19 @@ export function Navbar() {
         <div className="flex items-center gap-1 md:hidden">
           <button
             type="button"
+            onClick={toggleGlass}
+            aria-pressed={glass}
+            aria-label={glass ? "Desactivar efecto cristal" : "Activar efecto cristal"}
+            className={`inline-flex items-center justify-center rounded-xl p-2 transition-colors ${
+              glass
+                ? "bg-accent-soft text-accent"
+                : "text-ink-muted hover:bg-sand hover:text-ink"
+            }`}
+          >
+            <Layers className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
             className="inline-flex items-center justify-center rounded-xl p-2 text-ink-muted hover:bg-sand hover:text-ink"
@@ -190,7 +291,7 @@ export function Navbar() {
 
       {/* Mobile menu drawer */}
       {mobileOpen && (
-        <div className="border-t border-sand-border bg-surface px-4 py-4 md:hidden">
+        <div className="border-t border-sand-border bg-surface/90 px-4 py-4 backdrop-blur-xl md:hidden">
           <div className="flex flex-col gap-1.5">
             {navLinks.map((item) => {
               const active = pathname === item.href;
@@ -207,6 +308,38 @@ export function Navbar() {
                 </Link>
               );
             })}
+          </div>
+          <div className="mt-4 border-t border-sand-border pt-4">
+            <p className="mb-2 px-1 text-xs font-medium text-ink-muted">Paleta de colores</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {PALETTE_OPTIONS.map((opt) => {
+                const selected = opt.id === palette;
+                const swatch = theme === "dark" ? opt.darkSwatch : opt.lightSwatch;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setPalette(opt.id)}
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                      selected
+                        ? "border-accent bg-accent-soft text-accent"
+                        : "border-sand-border bg-canvas/60 text-ink hover:bg-sand"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="h-3 w-3 rounded-full border border-black/10 dark:border-white/20"
+                        style={{ backgroundColor: swatch }}
+                      />
+                      <span>{opt.label}</span>
+                    </span>
+                    {selected && <Check className="h-3.5 w-3.5" />}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="mt-4 border-t border-sand-border pt-4">
             {user ? (

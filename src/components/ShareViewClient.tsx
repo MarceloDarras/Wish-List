@@ -147,7 +147,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
           <Gift className="h-5 w-5" />
         </span>
-        <span className="text-xl font-bold tracking-tight">Wishly</span>
+        <span className="text-xl font-bold tracking-tight">PickWish</span>
       </div>
     </div>
   );
@@ -225,30 +225,28 @@ export function ShareViewClient({ slug }: { slug: string }) {
         </div>
       )}
 
-      {/* Shared header */}
-      <section className="card-surface p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-                <Sparkles className="h-3.5 w-3.5" />
-                {wishlist.occasion}
-              </span>
-              <span className="rounded-full bg-sand px-3 py-1 text-xs font-medium text-ink-muted">
-                Wishlist de {wishlist.ownerName}
-              </span>
-            </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              {wishlist.title}
-            </h1>
-            {wishlist.description && (
-              <p className="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-ink-muted sm:text-base">
-                {wishlist.description}
-              </p>
-            )}
+      {/* Shared header (centered at top) */}
+      <section className="card-surface p-6 text-center sm:p-8">
+        <div className="mx-auto flex max-w-3xl flex-col items-center">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+              <Sparkles className="h-3.5 w-3.5" />
+              {wishlist.occasion}
+            </span>
+            <span className="rounded-full bg-sand px-3 py-1 text-xs font-medium text-ink-muted">
+              Wishlist de {wishlist.ownerName}
+            </span>
           </div>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {wishlist.title}
+          </h1>
+          {wishlist.description && (
+            <p className="mx-auto mt-2.5 max-w-[65ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+              {wishlist.description}
+            </p>
+          )}
 
-          <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-sand-border bg-canvas px-4 py-3 text-sm">
+          <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-sand-border bg-canvas px-4 py-2.5 text-sm">
             <div>
               <p className="text-xs text-ink-muted">Disponibles</p>
               <p className="text-lg font-bold tabular-nums text-ink">
@@ -261,7 +259,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
 
       {/* Filter bar */}
       {wishlist.items.length > 0 && (
-        <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-sand-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className="card-surface mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-subtle" />
             <input
@@ -310,7 +308,7 @@ export function ShareViewClient({ slug }: { slug: string }) {
       )}
 
       {/* Bottom CTA */}
-      <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand-border bg-surface p-6 sm:flex-row sm:items-center">
+      <div className="card-surface mt-12 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-ink">
             ¿Quieres crear tu propia wishlist?

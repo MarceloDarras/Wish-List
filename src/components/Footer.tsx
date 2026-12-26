@@ -9,7 +9,7 @@ export function Footer() {
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sand text-ink">
             <Gift className="h-4 w-4" />
           </span>
-          <span className="font-bold tracking-tight text-ink">Wishly</span>
+          <span className="font-bold tracking-tight text-ink">PickWish</span>
           <span className="text-ink-subtle">· Tu lista de deseos compartible</span>
         </div>
         <nav aria-label="Pie de página" className="flex flex-wrap items-center gap-x-5 gap-y-2">

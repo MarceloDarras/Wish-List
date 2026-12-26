@@ -19,6 +19,31 @@ export async function GET() {
   }
 }
 
+export async function POST() {
+  try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    }
+
+    const res = await query<{ id: number }>(
+      `UPDATE usuario
+       SET wishlist_creada = TRUE
+       WHERE id = $1
+       RETURNING id`,
+      [userId]
+    );
+    if (!res.rows[0]) {
+      return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+    }
+
+    const wishlist = await getWishlistByUserId(userId);
+    return NextResponse.json({ wishlist });
+  } catch (error) {
+    return handleDbError(error);
+  }
+}
+
 export async function PATCH(request: Request) {
   try {
     const userId = await getAuthenticatedUserId();

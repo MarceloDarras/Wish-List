@@ -72,8 +72,8 @@ export async function POST(request: Request) {
       `INSERT INTO usuario (
         nombre, username, email, password_hash,
         wishlist_titulo, wishlist_ocasion, wishlist_descripcion,
-        wishlist_publica, share_slug
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        wishlist_publica, wishlist_creada, share_slug
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
       RETURNING *`,
       [
         name,
@@ -84,6 +84,7 @@ export async function POST(request: Request) {
         "General",
         "Mis ideas y deseos favoritos reunidos en un solo lugar.",
         true,
+        false,
         shareSlug,
       ]
     );

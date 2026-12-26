@@ -16,6 +16,7 @@ export interface UsuarioRow {
   wishlist_ocasion: string;
   wishlist_descripcion: string;
   wishlist_publica: boolean;
+  wishlist_creada: boolean;
   mostrar_reservados: boolean;
   share_slug: string;
   created_at: Date | string;
@@ -97,6 +98,7 @@ function mapWishlist(
     occasion: userRow.wishlist_ocasion,
     description: userRow.wishlist_descripcion,
     isPublic: userRow.wishlist_publica,
+    isCreated: userRow.wishlist_creada !== false,
     showReserved,
     items: itemRows.map((row) => mapJoinedWishItemRow(row, includeReservations)),
     updatedAt: new Date().toISOString(),
@@ -150,7 +152,7 @@ export async function getPublicWishlistBySlug(
     [slug]
   );
   const userRow = res.rows[0];
-  if (!userRow) return { status: "not_found" };
+  if (!userRow || userRow.wishlist_creada === false) return { status: "not_found" };
   if (!userRow.wishlist_publica) return { status: "private" };
 
   const itemsRes = await query<JoinedWishItemRow>(JOINED_ITEMS_SQL, [userRow.id]);
@@ -180,8 +182,8 @@ export async function ensureDemoUser(): Promise<UsuarioRow> {
       `INSERT INTO usuario (
         nombre, username, email, password_hash,
         wishlist_titulo, wishlist_ocasion, wishlist_descripcion,
-        wishlist_publica, share_slug
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        wishlist_publica, wishlist_creada, share_slug
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
       RETURNING *`,
       [
         "Sofía Martínez",
@@ -191,6 +193,7 @@ export async function ensureDemoUser(): Promise<UsuarioRow> {
         "Mi Cumpleaños & Nuevo Estudio",
         "Cumpleaños",
         "Ideas pensadas para renovar mi espacio de trabajo y disfrutar algunos gustos este año. ¡Si reservas algo, márcalo para no repetir!",
+        true,
         true,
         "cumple-sofia-2026",
       ]

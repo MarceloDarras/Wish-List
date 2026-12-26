@@ -6,7 +6,7 @@ declare global {
   var __wishlySchemaVersion: number | undefined;
 }
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 export class DatabaseConfigError extends Error {
   constructor(message = "DATABASE_URL no está configurada en las variables de entorno.") {
@@ -52,12 +52,16 @@ CREATE TABLE IF NOT EXISTS usuario (
   wishlist_descripcion TEXT NOT NULL DEFAULT '',
   wishlist_publica BOOLEAN NOT NULL DEFAULT TRUE,
   mostrar_reservados BOOLEAN NOT NULL DEFAULT TRUE,
+  wishlist_creada BOOLEAN NOT NULL DEFAULT FALSE,
   share_slug VARCHAR(120) NOT NULL UNIQUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE usuario
   ADD COLUMN IF NOT EXISTS mostrar_reservados BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE usuario
+  ADD COLUMN IF NOT EXISTS wishlist_creada BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE IF NOT EXISTS item (
   id SERIAL PRIMARY KEY,

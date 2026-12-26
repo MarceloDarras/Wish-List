@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { withTransaction } from "@/lib/db";
 import { getAuthenticatedUserId } from "@/lib/auth-server";
+import { MAX_WISHLIST_ITEMS } from "@/lib/format";
 import {
   getWishlistByUserId,
   handleDbError,
@@ -40,6 +41,17 @@ export async function POST(request: Request) {
         : null;
 
     const createdItem = await withTransaction(async (client) => {
+      // Serializa inserciones concurrentes para respetar el límite por lista
+      await client.query("SELECT id FROM usuario WHERE id = $1 FOR UPDATE", [userId]);
+
+      const countRes = await client.query<{ total: number }>(
+        "SELECT COUNT(*)::int AS total FROM wishlist WHERE usuario_id = $1",
+        [userId]
+      );
+      if ((countRes.rows[0]?.total ?? 0) >= MAX_WISHLIST_ITEMS) {
+        throw new Error("WISHLIST_LIMIT_REACHED");
+      }
+
       const itemRes = await client.query<{
         id: number;
         titulo: string;
@@ -84,6 +96,14 @@ export async function POST(request: Request) {
     const wishlist = await getWishlistByUserId(userId);
     return NextResponse.json({ item: createdItem, wishlist }, { status: 201 });
   } catch (error) {
+    if (error instanceof Error && error.message === "WISHLIST_LIMIT_REACHED") {
+      return NextResponse.json(
+        {
+          error: `Has alcanzado el máximo de ${MAX_WISHLIST_ITEMS} productos por lista. Elimina uno para agregar otro.`,
+        },
+        { status: 409 }
+      );
+    }
     return handleDbError(error);
   }
 }

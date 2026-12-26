@@ -3,28 +3,33 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root,
+  :root[data-palette="blue"] {
     color-scheme: light;
-    --color-canvas: 255 255 255;
-    --color-surface: 244 244 245;
-    --color-chrome: 244 244 245;
-    --color-ink: 24 24 27;
-    --color-ink-muted: 82 82 91;
-    --color-ink-subtle: 113 113 122;
+    --color-canvas: 236 245 255;
+    --color-surface: 219 235 254;
+    --color-chrome: 226 239 254;
+    --color-ink: 15 23 42;
+    --color-ink-muted: 51 65 85;
+    --color-ink-subtle: 71 85 105;
     --color-accent: 37 99 235;
     --color-accent-hover: 29 78 216;
-    --color-accent-soft: 219 234 254;
+    --color-accent-soft: 191 219 254;
     --color-sage: 21 128 61;
     --color-sage-soft: 220 252 231;
-    --color-sand: 228 228 231;
-    --color-sand-border: 212 212 216;
+    --color-sand: 202 224 252;
+    --color-sand-border: 172 204 245;
     --color-danger: 185 28 28;
     --color-danger-soft: 254 242 242;
     --color-danger-border: 254 202 202;
-    --shadow-color: 24 24 27;
+    --shadow-color: 15 23 42;
+    --glass-glow-1: 125 211 252;
+    --glass-glow-2: 147 197 253;
+    --glass-glow-3: 186 230 253;
   }
 
-  .dark {
+  .dark,
+  .dark[data-palette="blue"] {
     color-scheme: dark;
     --color-canvas: 11 19 36;
     --color-surface: 21 35 61;
@@ -43,6 +48,123 @@
     --color-danger-soft: 69 26 38;
     --color-danger-border: 127 29 29;
     --shadow-color: 2 6 16;
+    --glass-glow-1: 37 99 235;
+    --glass-glow-2: 56 189 248;
+    --glass-glow-3: 59 130 246;
+  }
+
+  :root[data-palette="pink"] {
+    color-scheme: light;
+    --color-canvas: 255 241 247;
+    --color-surface: 252 225 239;
+    --color-chrome: 253 233 243;
+    --color-ink: 64 12 40;
+    --color-ink-muted: 108 38 74;
+    --color-ink-subtle: 134 62 99;
+    --color-accent: 219 39 119;
+    --color-accent-hover: 190 24 93;
+    --color-accent-soft: 251 207 232;
+    --color-sand: 249 208 229;
+    --color-sand-border: 240 175 208;
+    --shadow-color: 131 24 67;
+    --glass-glow-1: 244 114 182;
+    --glass-glow-2: 249 168 212;
+    --glass-glow-3: 251 207 232;
+  }
+
+  .dark[data-palette="pink"] {
+    color-scheme: dark;
+    --color-canvas: 34 8 28;
+    --color-surface: 56 14 46;
+    --color-chrome: 44 10 36;
+    --color-ink: 255 245 251;
+    --color-ink-muted: 246 201 226;
+    --color-ink-subtle: 224 152 191;
+    --color-accent: 219 39 119;
+    --color-accent-hover: 236 72 153;
+    --color-accent-soft: 92 18 68;
+    --color-sand: 76 19 61;
+    --color-sand-border: 112 28 89;
+    --shadow-color: 20 3 16;
+    --glass-glow-1: 219 39 119;
+    --glass-glow-2: 236 72 153;
+    --glass-glow-3: 192 38 211;
+  }
+
+  :root[data-palette="violet"] {
+    color-scheme: light;
+    --color-canvas: 245 242 255;
+    --color-surface: 231 224 254;
+    --color-chrome: 238 232 254;
+    --color-ink: 32 16 66;
+    --color-ink-muted: 70 46 118;
+    --color-ink-subtle: 98 73 145;
+    --color-accent: 124 58 237;
+    --color-accent-hover: 109 40 217;
+    --color-accent-soft: 221 214 254;
+    --color-sand: 217 207 252;
+    --color-sand-border: 192 177 248;
+    --shadow-color: 76 29 149;
+    --glass-glow-1: 167 139 250;
+    --glass-glow-2: 196 181 253;
+    --glass-glow-3: 221 214 254;
+  }
+
+  .dark[data-palette="violet"] {
+    color-scheme: dark;
+    --color-canvas: 19 11 38;
+    --color-surface: 33 20 64;
+    --color-chrome: 26 15 51;
+    --color-ink: 248 245 255;
+    --color-ink-muted: 218 206 248;
+    --color-ink-subtle: 178 159 224;
+    --color-accent: 139 92 246;
+    --color-accent-hover: 167 139 250;
+    --color-accent-soft: 56 34 108;
+    --color-sand: 47 28 89;
+    --color-sand-border: 71 45 128;
+    --shadow-color: 10 5 22;
+    --glass-glow-1: 124 58 237;
+    --glass-glow-2: 168 85 247;
+    --glass-glow-3: 99 102 241;
+  }
+
+  :root[data-palette="orange"] {
+    color-scheme: light;
+    --color-canvas: 255 247 237;
+    --color-surface: 255 234 211;
+    --color-chrome: 255 240 223;
+    --color-ink: 58 24 8;
+    --color-ink-muted: 109 49 19;
+    --color-ink-subtle: 140 70 32;
+    --color-accent: 217 85 12;
+    --color-accent-hover: 194 65 12;
+    --color-accent-soft: 254 215 170;
+    --color-sand: 254 219 181;
+    --color-sand-border: 249 193 136;
+    --shadow-color: 124 45 18;
+    --glass-glow-1: 251 146 60;
+    --glass-glow-2: 253 186 116;
+    --glass-glow-3: 254 215 170;
+  }
+
+  .dark[data-palette="orange"] {
+    color-scheme: dark;
+    --color-canvas: 31 15 8;
+    --color-surface: 50 25 13;
+    --color-chrome: 40 19 10;
+    --color-ink: 255 247 237;
+    --color-ink-muted: 251 215 184;
+    --color-ink-subtle: 229 170 124;
+    --color-accent: 234 88 12;
+    --color-accent-hover: 249 115 22;
+    --color-accent-soft: 88 38 14;
+    --color-sand: 70 35 18;
+    --color-sand-border: 102 52 24;
+    --shadow-color: 18 7 3;
+    --glass-glow-1: 234 88 12;
+    --glass-glow-2: 249 115 22;
+    --glass-glow-3: 245 158 11;
   }
 
   html {
@@ -180,6 +302,149 @@
 
   .modal-backdrop {
     @apply fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px];
+  }
+
+  .hero-section {
+    background-color: rgb(var(--color-canvas));
+  }
+
+  /* Layered glassmorphism theme (independent of light/dark mode and color palette) */
+  .glass body {
+    background-image:
+      radial-gradient(60rem 40rem at 12% 8%, rgb(var(--glass-glow-1) / 0.36), transparent 60%),
+      radial-gradient(50rem 36rem at 88% 18%, rgb(var(--glass-glow-2) / 0.34), transparent 62%),
+      radial-gradient(46rem 34rem at 52% 92%, rgb(var(--glass-glow-3) / 0.30), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  .dark.glass body {
+    background-image:
+      radial-gradient(62rem 40rem at 10% 6%, rgb(var(--glass-glow-1) / 0.32), transparent 60%),
+      radial-gradient(50rem 36rem at 90% 16%, rgb(var(--glass-glow-2) / 0.20), transparent 62%),
+      radial-gradient(48rem 34rem at 52% 94%, rgb(var(--glass-glow-3) / 0.22), transparent 62%);
+    background-attachment: fixed;
+  }
+
+  .glass .hero-section {
+    background-color: transparent;
+  }
+
+  .glass .app-header {
+    background-color: rgb(var(--color-chrome) / 0.56);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+    border-color: rgb(255 255 255 / 0.65);
+    box-shadow: 0 4px 20px rgb(var(--shadow-color) / 0.08);
+  }
+
+  .dark.glass .app-header {
+    background-color: rgb(var(--color-chrome) / 0.58);
+    border-color: rgb(255 255 255 / 0.14);
+    box-shadow:
+      0 6px 24px rgb(var(--shadow-color) / 0.36),
+      inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .glass .app-footer {
+    background-color: rgb(var(--color-chrome) / 0.54);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border-color: rgb(255 255 255 / 0.65);
+  }
+
+  .dark.glass .app-footer {
+    background-color: rgb(var(--color-chrome) / 0.54);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  .glass .card-surface {
+    background-color: rgb(var(--color-surface) / 0.54);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+    border-color: rgb(255 255 255 / 0.72);
+    box-shadow:
+      0 8px 30px -4px rgb(var(--shadow-color) / 0.10),
+      inset 0 1px 0 rgb(255 255 255 / 0.80);
+  }
+
+  .dark.glass .card-surface {
+    background-color: rgb(var(--color-surface) / 0.50);
+    border-color: rgb(255 255 255 / 0.16);
+    box-shadow:
+      0 10px 32px -4px rgb(var(--shadow-color) / 0.44),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  .glass [role="dialog"] .card-surface,
+  .glass [role="menu"].card-surface {
+    background-color: rgb(var(--color-surface) / 0.84);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+
+  .dark.glass [role="dialog"] .card-surface,
+  .dark.glass [role="menu"].card-surface {
+    background-color: rgb(var(--color-chrome) / 0.86);
+  }
+
+  .glass .card-surface .bg-canvas {
+    background-color: rgb(var(--color-canvas) / 0.52);
+  }
+
+  .dark.glass .card-surface .bg-canvas {
+    background-color: rgb(var(--color-canvas) / 0.44);
+  }
+
+  .glass .input-field {
+    background-color: rgb(var(--color-canvas) / 0.62);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-color: rgb(var(--color-sand-border) / 0.85);
+  }
+
+  .dark.glass .input-field {
+    background-color: rgb(var(--color-canvas) / 0.54);
+    border-color: rgb(255 255 255 / 0.18);
+  }
+
+  .glass .btn-secondary,
+  .glass .icon-btn {
+    background-color: rgb(var(--color-surface) / 0.60);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    border-color: rgb(255 255 255 / 0.78);
+    box-shadow:
+      0 2px 10px rgb(var(--shadow-color) / 0.06),
+      inset 0 1px 0 rgb(255 255 255 / 0.82);
+  }
+
+  .glass .btn-secondary:hover,
+  .glass .icon-btn:hover {
+    background-color: rgb(var(--color-surface) / 0.84);
+  }
+
+  .dark.glass .btn-secondary,
+  .dark.glass .icon-btn {
+    background-color: rgb(var(--color-sand) / 0.54);
+    border-color: rgb(255 255 255 / 0.18);
+    box-shadow:
+      0 2px 10px rgb(var(--shadow-color) / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.10);
+  }
+
+  .dark.glass .btn-secondary:hover,
+  .dark.glass .icon-btn:hover {
+    background-color: rgb(var(--color-sand) / 0.78);
+  }
+
+  .glass .modal-backdrop {
+    background-color: rgb(var(--shadow-color) / 0.28);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .dark.glass .modal-backdrop {
+    background-color: rgb(var(--shadow-color) / 0.60);
   }
 }
 

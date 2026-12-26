@@ -2,6 +2,7 @@ import type { Currency, WishCategory, WishPriority } from "@/types/wishlist";
 
 export const DEMO_EMAIL = "demo@wishly.app";
 export const DEMO_PASSWORD = "Demo1234!";
+export const MAX_WISHLIST_ITEMS = 10;
 
 export const CATEGORIES: WishCategory[] = [
   "Tecnología",

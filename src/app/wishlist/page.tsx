@@ -14,7 +14,6 @@ import {
   Plus,
   Search,
   Share2,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { WishCard } from "@/components/WishCard";
@@ -22,7 +21,7 @@ import { WishDetailModal } from "@/components/WishDetailModal";
 import { WishItemModal } from "@/components/WishItemModal";
 import { ShareModal } from "@/components/ShareModal";
 import { apiRequest } from "@/lib/api-client";
-import { CATEGORIES, formatPrice, getPriorityMeta } from "@/lib/format";
+import { CATEGORIES, MAX_WISHLIST_ITEMS, formatPrice, getPriorityMeta } from "@/lib/format";
 import { buildShareUrl } from "@/lib/share";
 import type { Currency, WishItem, Wishlist } from "@/types/wishlist";
 
@@ -52,6 +51,8 @@ export default function WishlistPage() {
   const [headerDescription, setHeaderDescription] = useState("");
   const [headerShowReserved, setHeaderShowReserved] = useState(true);
   const [quickCopied, setQuickCopied] = useState(false);
+  const [creatingWishlist, setCreatingWishlist] = useState(false);
+  const [togglingPublic, setTogglingPublic] = useState(false);
 
   const loadWishlist = useCallback(async () => {
     if (!user) {
@@ -79,6 +80,24 @@ export default function WishlistPage() {
   useEffect(() => {
     void loadWishlist();
   }, [loadWishlist]);
+
+  const handleCreateWishlist = async () => {
+    setCreatingWishlist(true);
+    setApiError("");
+    const res = await apiRequest<{ wishlist: Wishlist }>("/api/wishlist", {
+      method: "POST",
+    });
+    setCreatingWishlist(false);
+    if (!res.ok) {
+      setApiError(res.error);
+      return;
+    }
+    setWishlist(res.data.wishlist);
+    setHeaderTitle(res.data.wishlist.title);
+    setHeaderOccasion(res.data.wishlist.occasion);
+    setHeaderDescription(res.data.wishlist.description);
+    setHeaderShowReserved(res.data.wishlist.showReserved);
+  };
 
   const handleSaveHeader = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,11 +128,14 @@ export default function WishlistPage() {
   };
 
   const handleTogglePublic = async (isPublic: boolean) => {
+    if (togglingPublic) return;
+    setTogglingPublic(true);
     setApiError("");
     const res = await apiRequest<{ wishlist: Wishlist }>("/api/wishlist", {
       method: "PATCH",
       body: JSON.stringify({ isPublic }),
     });
+    setTogglingPublic(false);
     if (!res.ok) {
       setApiError(res.error);
       return;
@@ -143,6 +165,10 @@ export default function WishlistPage() {
       });
       if (!res.ok) {
         setApiError(res.error);
+        if (res.status === 409) {
+          setItemModalOpen(false);
+          setEditingItem(null);
+        }
         return;
       }
       setWishlist(res.data.wishlist);
@@ -289,6 +315,32 @@ export default function WishlistPage() {
     );
   }
 
+  if (!wishlist.isCreated) {
+    return (
+      <div className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center gap-6 px-4 py-16 text-center">
+        {apiError && (
+          <div className="alert-error w-full max-w-md text-left">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{apiError}</span>
+          </div>
+        )}
+        <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
+          Crea tu propia lista
+        </h1>
+        <button
+          type="button"
+          onClick={() => void handleCreateWishlist()}
+          disabled={creatingWishlist}
+          className="btn-primary px-6 py-3 text-base"
+        >
+          <Plus className="h-5 w-5" />
+          <span>{creatingWishlist ? "Creando lista..." : "Crear lista"}</span>
+        </button>
+      </div>
+    );
+  }
+
+  const isLimitReached = wishlist.items.length >= MAX_WISHLIST_ITEMS;
   const reservedCount = wishlist.items.filter((i) => Boolean(i.reservedBy)).length;
   const availableCount = wishlist.items.length - reservedCount;
   const totalsByCurrency = wishlist.items.reduce<Partial<Record<Currency, number>>>(
@@ -434,96 +486,93 @@ export default function WishlistPage() {
             </div>
           </form>
         ) : (
-          <>
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-              <div className="max-w-2xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {wishlist.occasion}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                      wishlist.isPublic
-                        ? "bg-sage-soft text-sage"
-                        : "bg-sand text-ink-muted"
-                    }`}
-                  >
-                    {wishlist.isPublic ? (
-                      <>
-                        <Globe className="h-3.5 w-3.5" />
-                        Pública por enlace
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="h-3.5 w-3.5" />
-                        Privada
-                      </>
-                    )}
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-center gap-2.5">
-                  <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
-                    {wishlist.title}
-                  </h1>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeaderTitle(wishlist.title);
-                      setHeaderOccasion(wishlist.occasion);
-                      setHeaderDescription(wishlist.description);
-                      setHeaderShowReserved(wishlist.showReserved);
-                      setEditingHeader(true);
-                    }}
-                    aria-label="Editar título y descripción"
-                    title="Editar título y descripción"
-                    className="rounded-xl p-2 text-ink-muted transition-colors hover:bg-sand hover:text-ink"
-                  >
-                    <Edit3 className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {wishlist.description && (
-                  <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-ink-muted sm:text-base">
-                    {wishlist.description}
-                  </p>
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => void handleTogglePublic(!wishlist.isPublic)}
+                disabled={togglingPublic}
+                aria-pressed={wishlist.isPublic}
+                aria-label={
+                  wishlist.isPublic
+                    ? "Enlace público activo. Pulsar para desactivar"
+                    : "Enlace inactivo. Pulsar para activar"
+                }
+                title={
+                  wishlist.isPublic
+                    ? "Enlace activo (clic para desactivar)"
+                    : "Enlace inactivo (clic para activar)"
+                }
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 ${
+                  wishlist.isPublic
+                    ? "border-sage/30 bg-sage-soft text-sage hover:opacity-85"
+                    : "border-sand-border bg-sand text-ink-muted hover:text-ink"
+                }`}
+              >
+                {wishlist.isPublic ? (
+                  <Globe className="h-5 w-5" />
+                ) : (
+                  <Lock className="h-5 w-5" />
                 )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleQuickCopy}
-                  disabled={!wishlist.isPublic}
-                  aria-label={quickCopied ? "Link copiado" : "Copiar link"}
-                  title={quickCopied ? "Link copiado" : "Copiar link"}
-                  className="icon-btn"
-                >
-                  {quickCopied ? (
-                    <Check className="h-4 w-4 text-sage" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShareModalOpen(true)}
-                  aria-label="Compartir wishlist"
-                  title="Compartir wishlist"
-                  className="icon-btn"
-                >
-                  <Share2 className="h-4 w-4 text-accent" />
-                </button>
-              </div>
+              </button>
+              <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
+                {wishlist.title}
+              </h1>
             </div>
 
-            {/* Flat inline metrics (no nested cards) */}
-            <dl className="mt-7 flex flex-wrap items-baseline gap-x-10 gap-y-4">
+            {wishlist.description && (
+              <p className="mx-auto mt-3 max-w-[60ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+                {wishlist.description}
+              </p>
+            )}
+
+            <div className="mt-5 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setHeaderTitle(wishlist.title);
+                  setHeaderOccasion(wishlist.occasion);
+                  setHeaderDescription(wishlist.description);
+                  setHeaderShowReserved(wishlist.showReserved);
+                  setEditingHeader(true);
+                }}
+                aria-label="Editar título y descripción"
+                title="Editar título y descripción"
+                className="icon-btn"
+              >
+                <Edit3 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleQuickCopy}
+                disabled={!wishlist.isPublic}
+                aria-label={quickCopied ? "Link copiado" : "Copiar link"}
+                title={quickCopied ? "Link copiado" : "Copiar link"}
+                className="icon-btn"
+              >
+                {quickCopied ? (
+                  <Check className="h-4 w-4 text-sage" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(true)}
+                aria-label="Compartir wishlist"
+                title="Compartir wishlist"
+                className="icon-btn"
+              >
+                <Share2 className="h-4 w-4 text-accent" />
+              </button>
+            </div>
+
+            {/* Flat inline metrics (centered, no nested cards) */}
+            <dl className="mt-7 flex flex-wrap items-baseline justify-center gap-x-10 gap-y-4 text-center">
               <div>
                 <dt className="text-xs font-medium text-ink-muted">Total deseos</dt>
                 <dd className="mt-1 text-2xl font-bold tabular-nums text-ink">
-                  {wishlist.items.length}
+                  {wishlist.items.length} / {MAX_WISHLIST_ITEMS}
                 </dd>
               </div>
               {wishlist.showReserved && (
@@ -557,7 +606,7 @@ export default function WishlistPage() {
                 </dd>
               </div>
             </dl>
-          </>
+          </div>
         )}
       </section>
 
@@ -650,18 +699,30 @@ export default function WishlistPage() {
               onDelete={handleDeleteItem}
             />
           ))}
-          <button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setItemModalOpen(true);
-            }}
-            aria-label="Agregar deseo"
-            title="Agregar deseo"
-            className="flex min-h-[296px] items-center justify-center rounded-2xl border-2 border-dashed border-sand-border bg-transparent text-ink-muted transition-colors duration-150 hover:border-accent hover:bg-accent-soft/15 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <Plus className="h-10 w-10 stroke-[1.75]" />
-          </button>
+          {isLimitReached ? (
+            <div className="flex min-h-[296px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sand-border/80 bg-transparent px-6 text-center text-ink-subtle">
+              <Lock className="h-6 w-6" />
+              <p className="text-sm font-semibold text-ink-muted">
+                Límite de {MAX_WISHLIST_ITEMS} productos
+              </p>
+              <p className="max-w-[26ch] text-xs">
+                Elimina un deseo para agregar uno nuevo.
+              </p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingItem(null);
+                setItemModalOpen(true);
+              }}
+              aria-label="Agregar deseo"
+              title="Agregar deseo"
+              className="flex min-h-[296px] items-center justify-center rounded-2xl border-2 border-dashed border-sand-border bg-transparent text-ink-muted transition-colors duration-150 hover:border-accent hover:bg-accent-soft/15 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Plus className="h-10 w-10 stroke-[1.75]" />
+            </button>
+          )}
         </div>
       )}
 
